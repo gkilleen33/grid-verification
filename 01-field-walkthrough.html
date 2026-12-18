@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Field App Walkthrough — Grid Verification Concept</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+  :root{
+    /* stage */
+    --stage:#0D151C; --stage-2:#17242E; --card:#F4F1E6; --card-ink:#1B2730;
+    --accent:#3E7CA6; --accent-deep:#1C4E68; --amber:#E0A429; --steel:#8FA3B0;
+    --mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+    --sans:'IBM Plex Sans',system-ui,'Segoe UI',Roboto,sans-serif;
+    --disp:'Bricolage Grotesque','Arial Narrow',sans-serif;
+    /* phone ui */
+    --p-bg:#EEF2F5; --p-ink:#16212B; --p-soft:#5A6B77; --p-line:#D5DDE3;
+    --p-brand:#1F4E6B; --p-brand2:#2E6E94; --p-wash:#E7EEF3;
+    --ok-bg:#D6E8CE; --ok-ink:#1F3D14; --warn-bg:#F7E3B8; --warn-ink:#4A3305;
+    --bad-bg:#F6D6D2; --bad-ink:#5B1410; --mut-bg:#E2E8ED; --mut-ink:#3C4A55;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--stage);background-image:radial-gradient(1200px 600px at 70% -10%,var(--stage-2),var(--stage));color:#DCE5EC;font-family:var(--sans);min-height:100vh}
+  button{font-family:inherit;cursor:pointer}
+  :focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+
+  .bar{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:16px 26px;border-bottom:1px solid #243543}
+  .brand{font-family:var(--disp);font-weight:800;font-size:20px;color:#F4F1E6}
+  .brand em{font-style:normal;color:var(--accent)}
+  .bar .sub{font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--steel);text-transform:uppercase}
+  .bar .spacer{flex:1}
+  .bar a{color:var(--steel);font-family:var(--mono);font-size:12px}
+
+  .stage{display:flex;gap:44px;justify-content:center;align-items:flex-start;padding:34px 24px 60px;flex-wrap:wrap}
+
+  /* ---------- phone ---------- */
+  .phone-wrap{flex:0 0 auto}
+  .phone{width:372px;height:772px;background:#0B0B0C;border-radius:38px;padding:10px;box-shadow:0 22px 70px rgba(0,0,0,.55),0 0 0 1px #243543;position:relative}
+  .holder{width:100%;height:100%;border-radius:29px;overflow:hidden;background:var(--p-bg);position:relative}
+  .notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:120px;height:24px;background:#0B0B0C;border-radius:0 0 14px 14px;z-index:60}
+  .scene{position:absolute;inset:0;display:none;flex-direction:column;background:var(--p-bg);color:var(--p-ink)}
+  .scene.active{display:flex}
+
+  .sb{height:38px;flex:0 0 38px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 22px 4px;font-size:11.5px;font-weight:600;color:var(--p-ink)}
+  .sb .r{display:flex;gap:6px;align-items:center;font-weight:500}
+  .sb .cell{font-size:10px}
+  .batt{width:20px;height:10px;border:1.5px solid var(--p-ink);border-radius:2.5px;position:relative}
+  .batt::after{content:"";position:absolute;inset:1.5px;right:30%;background:var(--p-ink)}
+
+  .ah{display:flex;align-items:center;gap:10px;padding:8px 14px 10px;border-bottom:1px solid var(--p-line)}
+  .ah .back{width:30px;height:30px;flex:none;border:1.5px solid var(--p-line);border-radius:8px;background:#fff;font-size:14px;color:var(--p-soft)}
+  .ah .t{font-weight:700;font-size:15px;flex:1;line-height:1.15}
+  .ah .t small{display:block;font-weight:500;font-size:10.5px;color:var(--p-soft)}
+  .ah .step{font-family:var(--mono);font-size:10.5px;color:var(--p-soft);white-space:nowrap}
+
+  .body{flex:1;overflow:hidden auto;padding:12px 14px 16px}
+
+  .h-title{font-family:var(--disp);font-weight:800;font-size:24px;line-height:1.05;color:var(--p-brand)}
+  .h-sub{font-size:12.5px;color:var(--p-soft);line-height:1.45}
+  .card{background:#fff;border:1px solid var(--p-line);border-radius:14px;padding:12px;margin-bottom:10px}
+  .seclabel{font-size:10.5px;letter-spacing:.09em;color:var(--p-soft);font-weight:800;text-transform:uppercase;margin:10px 2px 7px}
+  .card .seclabel{margin:0 0 7px}
+  .h3{font-size:15px;font-weight:700;line-height:1.25}
+  .note{font-size:12px;color:var(--p-soft);line-height:1.45}
+  .big{font-size:13.5px;line-height:1.5}
+  .chip{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
+  .chip.ok{background:var(--ok-bg);color:var(--ok-ink)} .chip.warn{background:var(--warn-bg);color:var(--warn-ink)}
+  .chip.bad{background:var(--bad-bg);color:var(--bad-ink)} .chip.mut{background:var(--mut-bg);color:var(--mut-ink)}
+  .chiprow{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+  .btn{display:block;width:100%;padding:13px;border-radius:13px;background:var(--p-brand);color:#fff;font-size:14.5px;font-weight:700;text-align:center;border:none;margin-top:4px}
+  .btn.sec{background:var(--mut-bg);color:var(--p-brand)}
+  .btn.sm{padding:8px 11px;font-size:12px;width:auto;display:inline-block;border-radius:9px;margin:0}
+  .bbar{height:7px;border-radius:99px;background:var(--mut-bg);overflow:hidden;margin:7px 0 5px}
+  .bbar i{display:block;height:100%;background:var(--p-brand2)}
+  .row{display:flex;align-items:center;gap:9px;padding:10px 2px;border-top:1px solid var(--p-line)}
+  .row:first-child{border-top:none}
+  .row .grow{flex:1;min-width:0}
+  .row .ttl{font-size:13.5px;font-weight:650}
+  .row .meta{font-size:11.5px;color:var(--p-soft);margin-top:1px;line-height:1.35}
+  .kv{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;padding:7px 0;border-bottom:1px dashed var(--p-line)}
+  .kv:last-child{border-bottom:none}
+  .kv b{font-weight:700;text-align:right}
+  .find{border:1px solid var(--p-line);border-left:5px solid var(--mut-ink);border-radius:12px;background:#fff;padding:11px;margin-bottom:9px}
+  .find.serious{border-left-color:#B3261E} .find.moderate{border-left-color:#C98D00} .find.minor{border-left-color:#7C8B96}
+  .find h4{font-size:14px;font-weight:750;margin:5px 0 2px}
+  .find .fl{font-size:10px;letter-spacing:.07em;font-weight:800;text-transform:uppercase;color:var(--p-soft);margin-top:7px}
+  .find p{font-size:12px;line-height:1.45;margin-top:2px}
+  .verdict-chip{display:inline-block;padding:6px 12px;border-radius:9px;font-weight:800;letter-spacing:.07em;font-size:11.5px}
+  .numwrap{display:flex;align-items:center;gap:10px;margin:10px 0 4px}
+  .numwrap .val{flex:0 0 110px;padding:12px;font-size:22px;font-weight:700;border:1.5px solid var(--p-brand2);border-radius:13px;background:#fff;text-align:center}
+  .numwrap .unit{font-size:19px;font-weight:700;color:var(--p-soft)}
+
+  /* camera */
+  .vf{flex:1;position:relative;background:#232E36;display:flex;flex-direction:column;overflow:hidden}
+  .vf-top{position:absolute;top:0;left:0;right:0;padding:14px 16px;background:linear-gradient(rgba(8,13,18,.88),rgba(8,13,18,0));color:#fff;z-index:5}
+  .vf-top .cnt{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+  .vf-top .ti{font-size:16px;font-weight:750;margin-top:2px}
+  .vf-top .no{font-size:12px;opacity:.85;margin-top:2px;line-height:1.35}
+  .vf-scene{flex:1;display:flex;align-items:center;justify-content:center}
+  .vf-scene svg{width:100%;height:100%}
+  .guide{position:absolute;inset:86px 22px 130px;z-index:4;pointer-events:none}
+  .guide i{position:absolute;width:24px;height:24px;border:3px solid rgba(255,255,255,.8)}
+  .guide i:nth-child(1){top:0;left:0;border-right:0;border-bottom:0}
+  .guide i:nth-child(2){top:0;right:0;border-left:0;border-bottom:0}
+  .guide i:nth-child(3){bottom:0;left:0;border-right:0;border-top:0}
+  .guide i:nth-child(4){bottom:0;right:0;border-left:0;border-top:0}
+  .vf-bot{position:absolute;left:0;right:0;bottom:0;padding:12px 16px 18px;background:linear-gradient(rgba(8,13,18,0),rgba(8,13,18,.85));z-index:5}
+  .thumbs{display:flex;gap:7px;margin-bottom:11px;min-height:40px}
+  .thumb{width:40px;height:40px;border-radius:8px;background:#36434D;border:2px solid rgba(255,255,255,.7);overflow:hidden}
+  .thumb svg{width:100%;height:100%}
+  .shutrow{display:flex;align-items:center;justify-content:center;gap:40px}
+  .shutter{width:62px;height:62px;border-radius:50%;background:#fff;border:5px solid rgba(255,255,255,.4);background-clip:padding-box}
+  .gps{position:absolute;right:14px;top:92px;z-index:5;font-family:var(--mono);font-size:9.5px;color:#CFE3D2;background:rgba(0,0,0,.45);padding:3px 7px;border-radius:7px}
+
+  .scanline{display:flex;align-items:center;gap:9px;background:#fff;border:1px solid var(--p-line);border-radius:11px;padding:9px 11px;font-size:12px;margin-bottom:8px}
+  .scanline .ok{color:#1E7B3C;font-weight:700}
+  .spin{width:13px;height:13px;flex:none;border:2.5px solid var(--p-line);border-top-color:var(--p-brand2);border-radius:50%;animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* advance affordance */
+  .adv{position:relative}
+  .adv.pulse::after{content:"";position:absolute;inset:-7px;border:2.5px solid var(--amber);border-radius:inherit;animation:pulse 1.6s ease-out infinite;pointer-events:none}
+  @keyframes pulse{0%{opacity:.9;transform:scale(.97)}70%{opacity:0;transform:scale(1.06)}100%{opacity:0}}
+  @media (prefers-reduced-motion:reduce){.adv.pulse::after{animation:none;opacity:.7}.spin{animation:none}}
+
+  /* ---------- narration ---------- */
+  .notep{flex:0 1 430px;min-width:320px;max-width:470px;position:sticky;top:26px}
+  .notecard{background:var(--card);color:var(--card-ink);padding:26px 28px;border-radius:4px;box-shadow:0 16px 44px rgba(0,0,0,.4)}
+  .notecard .k{font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--accent-deep);text-transform:uppercase}
+  .notecard h3{font-family:var(--disp);font-weight:800;font-size:24px;line-height:1.05;margin:8px 0 14px;text-wrap:balance}
+  .notecard .fld{margin-bottom:13px}
+  .notecard .fld b{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#5E6E63;margin-bottom:4px}
+  .notecard .fld p{font-size:14px;line-height:1.55}
+  .navrow{display:flex;gap:10px;margin-top:18px;align-items:center}
+  .navrow button{flex:0 0 auto;background:var(--card-ink);color:var(--card);border:0;font-family:var(--mono);font-size:12.5px;letter-spacing:.06em;padding:10px 18px}
+  .navrow button:disabled{opacity:.35;cursor:default}
+  .navrow .cnt{font-family:var(--mono);font-size:12px;color:#5E6E63;flex:1;text-align:center}
+  .dots{display:flex;gap:4px;flex-wrap:wrap;margin-top:14px}
+  .dots button{width:14px;height:14px;border-radius:50%;border:1.5px solid #7E8E96;background:transparent;padding:0}
+  .dots button[aria-current="true"]{background:var(--accent-deep);border-color:var(--accent-deep)}
+  .hint{font-family:var(--mono);font-size:11px;color:var(--steel);margin-top:14px;line-height:1.7}
+
+  @media (max-width:900px){.stage{gap:26px}.notep{position:static;flex:1 1 100%;max-width:520px}}
+  @media (max-width:430px){.phone{transform:scale(.88);transform-origin:top center}}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <span class="brand">FIELD APP<em>.</em></span>
+  <span class="sub">Utility site engineer · walkthrough mockup</span>
+  <span class="spacer"></span>
+  <a href="index.html">← Back to overview</a>
+  <a href="02-oversight-walkthrough.html">Oversight walkthrough →</a>
+</div>
+
+<div class="stage">
+<div class="phone-wrap"><div class="phone"><div class="notch"></div><div class="holder">
+
+<!-- S1 HOME -->
+<section class="scene" data-id="home">
+  <div class="sb"><span>08:56</span><span class="r"><span class="cell">4G</span><span class="batt"></span></span></div>
+  <div class="body">
+    <div style="margin-bottom:10px">
+      <div class="h-title">Projects</div>
+      <p class="h-sub">Utility field verification · site engineer view</p>
+    </div>
+    <button class="card adv pulse" data-adv style="width:100%;text-align:left;cursor:pointer">
+      <div class="h3">Makutano B — Last-Mile Connections · Lot 3</div>
+      <div class="note">Simba Electrical Works Ltd · 120 connections · plan loaded from BoQ</div>
+      <div class="bbar"><i style="width:87%"></i></div>
+      <div class="note">87% of items assessed</div>
+      <div class="chiprow"><span class="chip bad">4 discrepancy flags</span><span class="chip warn">14 open issues</span></div>
+    </button>
+    <div class="card">
+      <div class="h3">Kisiwa Flats Densification · Lot 1</div>
+      <div class="note">Nyota Contractors Ltd · 86 connections</div>
+      <div class="bbar"><i style="width:100%;background:#4E7D3A"></i></div>
+      <div class="chiprow"><span class="chip ok">Complete — discrepancies closed</span></div>
+    </div>
+    <div class="card">
+      <div class="h3">Mlima Ridge Extension · Lot 7</div>
+      <div class="note">Pamoja Power Services Ltd · 64 connections</div>
+      <div class="bbar"><i style="width:0%"></i></div>
+      <div class="chiprow"><span class="chip mut">Documents received · plan not confirmed</span></div>
+    </div>
+    <div class="note" style="text-align:center;padding:4px 14px">All names and quantities fictional</div>
+  </div>
+</section>
+
+<!-- S2 PLAN IMPORT -->
+<section class="scene" data-id="plan-import">
+  <div class="sb"><span>08:57</span><span class="r"><span class="cell">4G</span><span class="batt"></span></span></div>
+  <div class="ah"><button class="back">‹</button><div class="t">Load the project plan<small>Mlima Ridge Extension · Lot 7</small></div><span class="step">NEW</span></div>
+  <div class="body">
+    <div class="card">
+      <div class="seclabel">Source documents</div>
+      <div class="kv"><span>BoQ_MlimaRidge_Lot7.xlsx</span><b style="color:#1E7B3C">Imported ✓</b></div>
+      <div class="kv"><span>ConnectionList_Lot7.pdf</span><b style="color:#1E7B3C">Imported ✓</b></div>
+    </div>
+    <div class="card">
+      <div class="seclabel">Extracted — review before confirming</div>
+      <div class="kv"><span>Distribution transformer, 50 kVA</span><b>1</b></div>
+      <div class="kv"><span>LV poles, concrete 11 m</span><b>28</b></div>
+      <div class="kv"><span>ABC conductor</span><b>1.6 km</b></div>
+      <div class="kv"><span>Service connections + meters</span><b>64</b></div>
+      <div class="kv"><span>Junction boxes</span><b>6</b></div>
+      <div class="kv"><span>Earthing points</span><b>7</b></div>
+    </div>
+    <div class="note" style="margin-bottom:8px">Every line links back to its source row in the BoQ. Fix anything the AI misread before confirming.</div>
+    <button class="btn adv pulse" data-adv>Confirm expected works</button>
+  </div>
+</section>
+
+<!-- S3 OVERVIEW -->
+<section class="scene" data-id="overview">
+  <div class="sb"><span>09:04</span><span class="r"><span class="cell">4G</span><span class="batt"></span></span></div>
+  <div class="ah"><button class="back">‹</button><div class="t">Makutano B · Lot 3<small>Simba Electrical Works · 87% assessed</small></div><span class="step">LOT 3</span></div>
+  <div class="body">
+    <div class="seclabel">Planned vs cataloged</div>
+    <div class="card" style="padding:2px 12px">
+      <button class="row adv pulse" data-adv style="width:100%;background:none;border:none;border-top:none;text-align:left;cursor:pointer">
+        <div class="grow"><div class="ttl">Transformer</div><div class="meta">1 planned · 100 kVA per BoQ</div></div>
+        <span class="chip mut">Not yet assessed</span>
+      </button>
+      <div class="row"><div class="grow"><div class="ttl">Poles (LV)</div><div class="meta">36 of 40 · 2 not found · 1 substituted</div></div><span class="chip bad">1 open issue</span></div>
+      <div class="row"><div class="grow"><div class="ttl">Conductor / line</div><div class="meta">2.1 of 2.4 km walked</div></div><span class="chip warn">1 open issue</span></div>
+      <div class="row"><div class="grow"><div class="ttl">Junction boxes</div><div class="meta">8 of 8</div></div><span class="chip warn">1 open issue</span></div>
+      <div class="row"><div class="grow"><div class="ttl">Service drops</div><div class="meta">109 of 120 · 6 not found</div></div><span class="chip warn">5 open issues</span></div>
+      <div class="row"><div class="grow"><div class="ttl">Meters</div><div class="meta">114 of 120 recorded</div></div><span class="chip bad">Duplicate serial</span></div>
+      <div class="row"><div class="grow"><div class="ttl">Earthing</div><div class="meta">9 of 10 tested</div></div><span class="chip warn">1 open issue</span></div>
+      <div class="row"><div class="grow"><div class="ttl">Connection points</div><div class="meta">109 of 120 · 106 live</div></div><span class="chip warn">3 not live</span></div>
+    </div>
+    <button class="btn sec">Project report</button>
+  </div>
+</section>
+
+<!-- S4 ASSESSMENT PLAN -->
+<section class="scene" data-id="plan-tx">
+  <div class="sb"><span>09:38</span><span class="r"><span class="cell">4G</span><span class="batt"></span></span></div>
+  <div class="ah"><button class="back">‹</button><div class="t">Assessment plan · TX-01<small>Makutano B market junction</small></div><span class="step">1/1</span></div>
+  <div class="body">
+    <div class="card"><div class="big">4 photos and 2 instrument checks — about 10 minutes. The nameplate shot matters most: it is matched against the BoQ.</div></div>
+    <div class="seclabel">Photos</div>
+    <div class="card" style="padding:2px 12px">
+      <div class="row"><div class="grow"><div class="ttl">1 · Full view with surroundings</div><div class="meta">Pole, tank and both line sides in frame</div></div></div>
+      <div class="row"><div class="grow"><div class="ttl">2 · Nameplate, close</div><div class="meta">Fill the frame; serial must stay readable</div></div></div>
+      <div class="row"><div class="grow"><div class="ttl">3 · Earthing at the tank base</div><div class="meta">Conductor from tank to electrode clamp</div></div></div>
+      <div class="row"><div class="grow"><div class="ttl">4 · LV terminations and fusing</div><div class="meta">Cable box, fuses and tails</div></div></div>
+    </div>
+    <div class="seclabel">Instrument checks</div>
+    <div class="card" style="padding:2px 12px">
+      <div class="row"><div class="grow"><div class="ttl">Earth resistance at the electrode</div><div class="meta">Reading in ohms, earth resistance tester</div></div></div>
+      <div class="row"><div class="grow"><div class="ttl">Tank condition</div><div class="meta">Leaks or corrosion — visual, hands-on</div></div></div>
+    </div>
+    <button class="btn adv pulse" data-adv>Start</button>
+  </div>
+</section>
+
+<!-- S5 CAPTURE FULL -->
+<section class="scene" data-id="cap-full">
+  <div class="vf">
+    <div class="vf-top"><div class="cnt">Shot 1 of 4</div><div class="ti">Full view with surroundings</div><div class="no">Stand back far enough to see the pole, tank and both line sides</div></div>
+    <div class="gps">GPS −0.4213 · 36.9608 ✓</div>
+    <div class="vf-scene"><svg viewBox="0 0 320 240" preserveAspectRatio="xMidYMid meet"><use href="#sc-tx-full"/></svg></div>
+    <div class="guide"><i></i><i></i><i></i><i></i></div>
+    <div class="vf-bot">
+      <div class="thumbs"></div>
+      <div class="shutrow"><button class="shutter adv pulse" data-adv aria-label="Take photo"></button></div>
+    </div>
+  </div>
+</section>
+
+<!-- S6 CAPTURE NAMEPLATE -->
+<section class="scene" data-id="cap-plate">
+  <div class="vf">
+    <div class="vf-top"><div class="cnt">Shot 2 of 4 · The one that matters</div><div class="ti">Nameplate, close</div><div class="no">Fill the frame with the rating plate — rating and serial are read from this shot</div></div>
+    <div class="gps">GPS −0.4213 · 36.9608 ✓</div>
+    <div class="vf-scene"><svg viewBox="0 0 320 240" preserveAspectRatio="xMidYMid meet"><use href="#sc-tx-plate"/></svg></div>
+    <div class="guide"><i></i><i></i><i></i><i></i></div>
+    <div class="vf-bot">
+      <div class="thumbs"><div class="thumb"><svg viewBox="0 0 320 240"><use href="#sc-tx-full"/></svg></div></div>
+      <div class="shutrow"><button class="shutter adv pulse" data-adv aria-label="Take photo"></button></div>
+    </div>
+  </div>
+</section>
+
+<!-- S7 INSTRUMENT CHECK -->
+<section class="scene" data-id="chk-earth">
+  <div class="sb"><span>09:49</span><span class="r"><span class="cell">4G</span><span class="batt"></span></span></div>
+  <div class="ah"><button class="back">‹</button><div class="t">Earth resistance<small>Check 1 of 2 · TX-01</small></div><span class="step">Ω</span></div>
+  <div class="body">
+    <div class="card">
+      <div class="big">Clip the earth resistance tester to the electrode and take a reading.</div>
+      <div class="numwrap"><div class="val">18</div><span class="unit">Ω</span></div>
+      <div class="note">Photos 3 and 4 are done. A reading forces suspected problems to bind — a photo can look fine while the electrode does nothing.</div>
+    </div>
+    <div class="card" style="padding:2px 12px">
+      <div class="kv"><span>Photos</span><b>4 / 4 ✓</b></div>
+      <div class="kv"><span>Tank condition</span><b>No leaks or corrosion</b></div>
+    </div>
+    <button class="btn adv pulse" data-adv>Send for verification</button>
+    <button class="btn sec">I can't do this one</button>
+  </div>
+</section>
+
+<!-- S8 ANALYZING -->
+<section class="scene" data-id="analyzing">
+  <div class="sb"><span>09:51</span><span class="r"><span class="cell">3G</span><span class="batt"></span></span></div>
+  <div class="ah"><button class="back">‹</button><div class="t">Checking TX-01…<small>4 photos · 2 readings · 1.6 MB sent</small></div><span class="step">AI</span></div>
+  <div class="body">
+    <div style="display:flex;gap:6px;margin-bottom:10px">
+      <div class="thumb" style="border-color:var(--p-line)"><svg viewBox="0 0 320 240"><use href="#sc-tx-full"/></svg></div>
+      <div class="thumb" style="border-color:var(--p-line)"><svg viewBox="0 0 320 240"><use href="#sc-tx-plate"/></svg></div>
+      <div class="thumb" style="border-color:var(--p-line)"><svg viewBox="0 0 320 240"><use href="#sc-tx-earth"/></svg></div>
+      <div class="thumb" style="border-color:var(--p-line)"><svg viewBox="0 0 320 240"><use href="#sc-tx-lv"/></svg></div>
+    </div>
+    <div class="scanline"><span class="ok">✓</span> Nameplate read — 50 kVA · 11000/415 V · TX-88412</div>
+    <div class="scanline"><span class="ok">✓</span> Serial checked across the programme — first sighting</div>
+    <div class="scanline"><span class="ok">✓</span> Location vs plan — within 12 m</div>
+    <div class="scanline"><span class="spin" aria-hidden="true"></span> Matching rating against BoQ line 4.2…</div>
+    <div class="scanline" style="color:var(--p-soft)"><span>•</span> Judging installation quality</div>
+    <button class="btn adv pulse" data-adv>See the result</button>
+  </div>
+</section>
+
+<!-- S9 VERDICT -->
+<section class="scene" data-id="verdict">
+  <div class="sb"><span>09:52</span><span class="r"><span class="cell">4G</span><span class="batt"></span></span></div>
+  <div class="ah"><button class="back">‹</button><div class="t">Result · TX-01<small>Makutano B market junction</small></div><span class="step">!</span></div>
+  <div class="body">
+    <span class="verdict-chip" style="background:var(--bad-bg);color:var(--bad-ink)">DISCREPANCY + 2 DEFECTS</span>
+    <p class="big" style="margin:8px 2px 2px;font-weight:600">Installed transformer is rated below the plan.</p>
+    <p class="note" style="margin:0 2px 8px">The unit is genuine, new and in the right place — but the nameplate reads 50 kVA where the BoQ and invoice say 100.</p>
+    <div class="seclabel">Plan match</div>
+    <div class="card" style="padding:2px 12px">
+      <div class="kv"><span>Serial — read from plate</span><b>TX-88412 ✓</b></div>
+      <div class="kv"><span>First time seen in programme</span><b style="color:#1E7B3C">Yes ✓</b></div>
+      <div class="kv"><span>Location vs plan</span><b style="color:#1E7B3C">Within 12 m ✓</b></div>
+      <div class="kv"><span>Rating vs plan</span><b style="color:#9B1C12">50 kVA — plan says 100 ✗</b></div>
+    </div>
+    <div class="seclabel">Findings — worst first</div>
+    <div class="find serious"><span class="chip bad">Serious</span><h4>Rating is half what was invoiced</h4>
+      <div class="fl">What I see</div><p>Nameplate: 50 kVA. BoQ line 4.2 and the linked invoice entry: 100 kVA.</p>
+      <div class="fl">What it means</div><p>Half the paid-for capacity — overload risk as the 120 connections draw load, and a billing discrepancy.</p>
+      <div class="fl">The fix</div><p>Flag to the contract supervisor: replace per BoQ, or re-certify the invoice at the installed rating.</p></div>
+    <div class="find moderate"><span class="chip warn">Moderate</span><h4>Earth resistance too high — 18 Ω</h4>
+      <div class="fl">What I see</div><p>Your reading is 18 Ω against a 10 Ω project threshold (illustrative).</p>
+      <div class="fl">What it means</div><p>Protection may not operate under fault.</p>
+      <div class="fl">The fix</div><p>Add or deepen an electrode, re-test, record the new reading in a re-check.</p></div>
+    <div class="find minor"><span class="chip mut">Minor</span><h4>LV cable tails unsupported</h4>
+      <div class="fl">The fix</div><p>Cleat within 300 mm of the box before the lugs work loose.</p></div>
+    <div class="card"><div class="seclabel">Could not check</div><div class="note">Oil and internal condition — needs a de-energised inspection.</div></div>
+    <button class="btn adv pulse" data-adv>Log findings</button>
+  </div>
+</section>
+
+<!-- S10 POLES / FIX LOOP -->
+<section class="scene" data-id="poles">
+  <div class="sb"><span>10:21</span><span class="r"><span class="cell">4G</span><span class="batt"></span></span></div>
+  <div class="ah"><button class="back">‹</button><div class="t">Poles (LV)<small>36 of 40 assessed · 2 not found · 2 pending</small></div><span class="step">40</span></div>
+  <div class="body">
+    <div class="card" style="padding:2px 12px">
+      <div class="row"><div class="grow"><div class="ttl">P-07 · Stage Rd corner</div><div class="meta">Assessed 02 Dec</div></div><span class="chip ok">Passed</span></div>
+      <div class="row"><div class="grow"><div class="ttl">P-09 · Opposite primary school</div><div class="meta">Stay wire anchor loose · logged 02 Dec · contractor reports fixed</div>
+        <div style="display:flex;gap:7px;margin-top:7px"><button class="btn sec sm">Findings</button><button class="btn sm adv pulse" data-adv>Re-assess fix</button></div>
+      </div><span class="chip bad">Open issue</span></div>
+      <div class="row"><div class="grow"><div class="ttl">P-14 · Market access path</div><div class="meta">Cross-arm refitted · re-checked 09 Dec</div></div><span class="chip ok">Fix confirmed</span></div>
+      <div class="row"><div class="grow"><div class="ttl">P-22 · Ridge spur</div><div class="meta">Wooden pole installed — BoQ says concrete 11 m</div></div><span class="chip warn">Substituted</span></div>
+      <div class="row"><div class="grow"><div class="ttl">P-31 · Plot 44 lane</div><div class="meta">Visited 05 Dec — nothing at recorded coordinates</div></div><span class="chip bad">Not found</span></div>
+      <div class="row"><div class="grow"><div class="meta">… 32 more assessed, all passed · P-38 not found · 2 pending</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- S11 REASSESS INTRO -->
+<section class="scene" data-id="reassess">
+  <div class="sb"><span>10:24</span><span class="r"><span class="cell">4G</span><span class="batt"></span></span></div>
+  <div class="ah"><button class="back">‹</button><div class="t">Confirm a fix<small>P-09 · Opposite primary school</small></div><span class="step">RE</span></div>
+  <div class="body">
+    <div class="card">
+      <div class="seclabel">The finding as recorded · 02 Dec</div>
+      <div class="h3">Stay wire anchor loose</div>
+      <div class="note" style="margin-top:4px">"The stay wire is slack, the anchor rod has moved in the soil, and the pole leans about 3° toward the road."</div>
+    </div>
+    <div class="card"><div class="big">The contractor reports this fixed. Take one photo of where the issue was — the AI judges only this finding, against what was recorded.</div></div>
+    <button class="btn adv pulse" data-adv>Take the photo</button>
+  </div>
+</section>
+
+<!-- S12 RECHECK PHOTO -->
+<section class="scene" data-id="cap-stay">
+  <div class="vf">
+    <div class="vf-top"><div class="cnt">Re-check · 1 photo</div><div class="ti">Where the issue was</div><div class="no">Stay wire, anchor and the base of the pole in one frame</div></div>
+    <div class="gps">GPS −0.4198 · 36.9571 ✓</div>
+    <div class="vf-scene"><svg viewBox="0 0 320 240" preserveAspectRatio="xMidYMid meet"><use href="#sc-stay-fixed"/></svg></div>
+    <div class="guide"><i></i><i></i><i></i><i></i></div>
+    <div class="vf-bot"><div class="shutrow"><button class="shutter adv pulse" data-adv aria-label="Take photo"></button></div></div>
+  </div>
+</section>
+
+<!-- S13 RESOLVED -->
+<section class="scene" data-id="resolved">
+  <div class="sb"><span>10:26</span><span class="r"><span class="cell">4G</span><span class="batt"></span></span></div>
+  <div class="ah"><button class="back">‹</button><div class="t">Re-check result<small>P-09 · Stay wire anchor loose</small></div><span class="step">✓</span></div>
+  <div class="body">
+    <span class="verdict-chip" style="background:var(--ok-bg);color:var(--ok-ink)">RESOLVED</span>
+    <div class="card" style="margin-top:10px">
+      <div class="seclabel">What I see now</div>
+      <p class="big">The stay is re-tensioned on a new anchor block, the backfill is compacted, and the pole stands plumb against the sight line. This matches the fix that was requested.</p>
+      <div class="note" style="margin-top:9px">The chipped shackle insulator (minor) is still open — it was not part of this re-check.</div>
+    </div>
+    <div class="card" style="padding:2px 12px">
+      <div class="kv"><span>Before · 02 Dec</span><b>photo kept</b></div>
+      <div class="kv"><span>After · today</span><b>photo kept</b></div>
+    </div>
+    <button class="btn adv pulse" data-adv>Mark fix confirmed</button>
+  </div>
+</section>
+
+<!-- S14 METERS / DUPLICATE -->
+<section class="scene" data-id="meters">
+  <div class="sb"><span>11:03</span><span class="r"><span class="cell">4G</span><span class="batt"></span></span></div>
+  <div class="ah"><button class="back">‹</button><div class="t">Meters<small>114 of 120 recorded · serials read from plates</small></div><span class="step">⚠</span></div>
+  <div class="body">
+    <div class="card" style="border-color:#E4B6B0;background:#FDF4F3">
+      <span class="chip bad">Duplicate serial across programme</span>
+      <div class="h3" style="margin-top:7px">M-5521887 recorded twice</div>
+      <div class="note" style="margin-top:4px">Photographed at HH-032 (Makutano B, 04 Dec) — the same serial was recorded at HH-117, Kisiwa Flats · Lot 1, on 14 Mar 2026. One physical meter cannot serve both. Both records carry photos and GPS.</div>
+    </div>
+    <div class="card" style="padding:2px 12px">
+      <div class="row"><div class="grow"><div class="ttl">M-4410236 · HH-014</div><div class="meta">Serial read ✓ · matches connection list</div></div><span class="chip ok">Verified</span></div>
+      <div class="row"><div class="grow"><div class="ttl">M-4410301 · HH-015</div><div class="meta">Serial read ✓ · matches connection list</div></div><span class="chip ok">Verified</span></div>
+      <div class="row"><div class="grow"><div class="meta">… 110 more verified · 6 at addresses that could not be found</div></div></div>
+    </div>
+    <button class="btn adv pulse" data-adv>Continue</button>
+  </div>
+</section>
+
+<!-- S15 REPORT -->
+<section class="scene" data-id="report">
+  <div class="sb"><span>17:40</span><span class="r"><span class="cell">4G</span><span class="batt"></span></span></div>
+  <div class="ah"><button class="back">‹</button><div class="t">Project report<small>Makutano B · Lot 3 · generated 18 Dec</small></div><span class="step">∑</span></div>
+  <div class="body">
+    <div class="seclabel">Verification coverage</div>
+    <div class="card" style="padding:2px 12px">
+      <div class="kv"><span>Items assessed</span><b>1,237 of 1,420 (87%)</b></div>
+      <div class="kv"><span>Connections confirmed live</span><b>106 of 120</b></div>
+      <div class="kv"><span>Still to assess</span><b>7 items + 0.3 km line</b></div>
+    </div>
+    <div class="seclabel">Discrepancies — plan vs ground</div>
+    <div class="card" style="padding:2px 12px">
+      <div class="kv"><span>Substitutions</span><b style="color:#9B1C12">2 — transformer rating, pole class</b></div>
+      <div class="kv"><span>Not found on site</span><b style="color:#9B1C12">8 — 2 poles, 6 connections</b></div>
+      <div class="kv"><span>Duplicate serials</span><b style="color:#9B1C12">1 pair — meter, across lots</b></div>
+      <div class="kv"><span>Unplanned works</span><b>None</b></div>
+    </div>
+    <div class="seclabel">Quality</div>
+    <div class="card" style="padding:2px 12px">
+      <div class="kv"><span>Findings to date</span><b>20</b></div>
+      <div class="kv"><span>By severity</span><b>3 serious · 11 moderate · 6 minor</b></div>
+      <div class="kv"><span>Fix confirmed by re-check</span><b>5</b></div>
+      <div class="kv"><span>Open</span><b>15</b></div>
+    </div>
+    <button class="btn adv pulse" data-adv>Share with programme office</button>
+  </div>
+</section>
+
+<!-- S16 END -->
+<section class="scene" data-id="end">
+  <div class="sb"><span>17:41</span><span class="r"><span class="cell">4G</span><span class="batt"></span></span></div>
+  <div class="body" style="display:flex;flex-direction:column;justify-content:center;text-align:center;gap:14px">
+    <div class="h-title" style="font-size:27px">That's the field loop<span style="color:#9B1C12">.</span></div>
+    <p class="h-sub" style="max-width:270px;margin:0 auto">Load the plan → assess every piece → match against the BoQ as you go → log findings → re-check fixes → roll it up.</p>
+    <p class="h-sub" style="max-width:270px;margin:0 auto;font-weight:600;color:var(--p-brand)">Everything logged here lands on the programme-oversight desk — that's the second walkthrough.</p>
+    <a class="btn" href="02-oversight-walkthrough.html" style="text-decoration:none;max-width:260px;margin:6px auto 0">Open the oversight walkthrough →</a>
+    <button class="btn sec adv pulse" data-adv style="max-width:260px;margin:0 auto">Restart ↺</button>
+  </div>
+</section>
+
+</div></div></div>
+
+<!-- narration -->
+<aside class="notep" aria-live="polite">
+  <div class="notecard">
+    <div class="k" id="n-k">SCENE 1</div>
+    <h3 id="n-title">—</h3>
+    <div class="fld"><b>What's happening</b><p id="n-what">—</p></div>
+    <div class="fld"><b>Why it's designed this way</b><p id="n-why">—</p></div>
+    <div class="fld"><b>Behind the screen</b><p id="n-agent">—</p></div>
+    <div class="navrow">
+      <button id="prev">← BACK</button>
+      <span class="cnt" id="n-count">1 / 16</span>
+      <button id="next">NEXT →</button>
+    </div>
+    <div class="dots" id="dots" role="tablist" aria-label="Scenes"></div>
+  </div>
+  <p class="hint">Tap the glowing element on the phone to act as the site engineer — or use NEXT / arrow keys. All graphics are schematic stand-ins for field photos; all data is fictional.</p>
+</aside>
+</div>
+
+<svg width="0" height="0" style="position:absolute">
+<defs>
+<symbol id="sc-tx-full" viewBox="0 0 320 240">
+  <rect width="320" height="240" fill="#31404B"/><rect y="190" width="320" height="50" fill="#273038"/>
+  <line x1="0" y1="52" x2="320" y2="56" stroke="#8FA3B0" stroke-width="1.6"/><line x1="0" y1="62" x2="320" y2="66" stroke="#8FA3B0" stroke-width="1.6"/>
+  <rect x="152" y="38" width="12" height="160" fill="#6E614F"/><rect x="120" y="46" width="76" height="7" fill="#5C5244"/>
+  <rect x="128" y="86" width="56" height="64" rx="4" fill="#4C5B66" stroke="#7E929E" stroke-width="2"/>
+  <line x1="134" y1="92" x2="134" y2="144" stroke="#5F707C" stroke-width="2"/><line x1="142" y1="92" x2="142" y2="144" stroke="#5F707C" stroke-width="2"/>
+  <circle cx="140" cy="76" r="5" fill="#A9BAC4"/><circle cx="158" cy="76" r="5" fill="#A9BAC4"/><circle cx="176" cy="76" r="5" fill="#A9BAC4"/>
+  <line x1="140" y1="71" x2="128" y2="54" stroke="#C9D6DE" stroke-width="1.4"/><line x1="158" y1="71" x2="158" y2="55" stroke="#C9D6DE" stroke-width="1.4"/><line x1="176" y1="71" x2="196" y2="56" stroke="#C9D6DE" stroke-width="1.4"/>
+  <line x1="156" y1="150" x2="156" y2="196" stroke="#2F3A42" stroke-width="3"/>
+</symbol>
+<symbol id="sc-tx-plate" viewBox="0 0 320 240">
+  <rect width="320" height="240" fill="#39474F"/>
+  <rect x="58" y="48" width="204" height="144" rx="8" fill="#AEBDC6" stroke="#DCE6EB" stroke-width="2"/>
+  <circle cx="72" cy="62" r="3.5" fill="#6E7F8A"/><circle cx="248" cy="62" r="3.5" fill="#6E7F8A"/><circle cx="72" cy="178" r="3.5" fill="#6E7F8A"/><circle cx="248" cy="178" r="3.5" fill="#6E7F8A"/>
+  <text x="160" y="84" text-anchor="middle" font-family="Arial" font-size="13" font-weight="bold" fill="#2A363E">DISTRIBUTION TRANSFORMER</text>
+  <text x="160" y="112" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold" fill="#1E2930">50 kVA</text>
+  <text x="160" y="136" text-anchor="middle" font-family="Arial" font-size="13" fill="#2A363E">11000 / 415 V · Dyn11 · 2025</text>
+  <text x="160" y="162" text-anchor="middle" font-family="Arial" font-size="14" font-weight="bold" fill="#1E2930">SER. NO TX-88412</text>
+  <text x="160" y="182" text-anchor="middle" font-family="Arial" font-size="9" fill="#55646E">(FICTIONAL PLATE FOR MOCKUP)</text>
+</symbol>
+<symbol id="sc-tx-earth" viewBox="0 0 320 240">
+  <rect width="320" height="240" fill="#35434C"/><rect y="170" width="320" height="70" fill="#273038"/>
+  <rect x="70" y="0" width="120" height="86" rx="4" fill="#4C5B66" stroke="#7E929E" stroke-width="2"/>
+  <polyline points="130,86 130,128 150,150 150,186" fill="none" stroke="#9FD08A" stroke-width="5" stroke-linecap="round"/>
+  <rect x="140" y="182" width="20" height="10" rx="2" fill="#A9BAC4"/><line x1="150" y1="192" x2="150" y2="232" stroke="#8FA3B0" stroke-width="6"/>
+</symbol>
+<symbol id="sc-tx-lv" viewBox="0 0 320 240">
+  <rect width="320" height="240" fill="#33414B"/>
+  <rect x="84" y="36" width="152" height="110" rx="6" fill="#46545F" stroke="#7E929E" stroke-width="2"/>
+  <rect x="100" y="52" width="26" height="62" rx="4" fill="#5A6B77" stroke="#A9BAC4" stroke-width="1.6"/><rect x="147" y="52" width="26" height="62" rx="4" fill="#5A6B77" stroke="#A9BAC4" stroke-width="1.6"/><rect x="194" y="52" width="26" height="62" rx="4" fill="#5A6B77" stroke="#A9BAC4" stroke-width="1.6"/>
+  <path d="M113 146 C 113 190, 90 196, 82 224" fill="none" stroke="#1E272E" stroke-width="7"/><path d="M160 146 C 160 196, 160 206, 158 230" fill="none" stroke="#1E272E" stroke-width="7"/><path d="M207 146 C 207 190, 232 200, 240 226" fill="none" stroke="#1E272E" stroke-width="7"/>
+</symbol>
+<symbol id="sc-stay-fixed" viewBox="0 0 320 240">
+  <rect width="320" height="240" fill="#31404B"/><rect y="186" width="320" height="54" fill="#273038"/>
+  <rect x="96" y="10" width="11" height="186" fill="#6E614F"/>
+  <line x1="104" y1="26" x2="236" y2="178" stroke="#C9D6DE" stroke-width="2.6"/>
+  <rect x="226" y="166" width="10" height="26" fill="#8FA3B0" transform="rotate(42 231 179)"/>
+  <rect x="216" y="186" width="44" height="16" rx="3" fill="#9AA8B2"/>
+  <rect x="166" y="96" width="8" height="20" rx="3" fill="#A9BAC4" transform="rotate(42 170 106)"/>
+  <line x1="60" y1="196" x2="60" y2="20" stroke="#56D179" stroke-width="1.6" stroke-dasharray="6 5"/>
+  <text x="48" y="16" font-family="Arial" font-size="9" fill="#9FD08A">PLUMB</text>
+</symbol>
+</defs>
+</svg>
+
+<script>
+const NOTES={
+ home:{t:"One list: what was paid for",
+  w:"The utility's site engineer opens the app. Each project is a contract lot, with progress, open issues and discrepancy flags visible from the first screen. They tap the lot in progress.",
+  y:"The unit of work is the lot the contractor invoices against. Flags sit on the home screen because a discrepancy buried three taps deep is a discrepancy ignored.",
+  a:"Each project was seeded from the lot's bill of quantities and connection list — the claim the ground will be checked against."},
+ "plan-import":{t:"The plan comes first",
+  w:"A new lot's documents just arrived. The AI has read the BoQ and connection list and turned them into a checkable list of expected works; the engineer reviews and confirms.",
+  y:"Verification means comparing the ground to a claim, so the claim must be structured before anyone walks a line. Every extracted line links to its source row — the engineer corrects misreads, the AI doesn't get the last word.",
+  a:"Document extraction from Excel and PDF. An assumption to check: what the plan documents actually are in a given programme — BoQ, connection list, designs, or the payment certificate itself."},
+ overview:{t:"Planned vs found, always on screen",
+  w:"The working view for Lot 3: for every component type, what the plan says against what's been cataloged — with 'not found', 'substituted' and 'duplicate' called out. The transformer hasn't been assessed yet; they tap it.",
+  y:"The gap between the two columns is the product. Coverage is exhaustive — every installed piece goes through assessment — which is what lets continuous verification stand in for sampled audits.",
+  a:"Counts roll up live from item records. The app is built to work offline and sync later — field sites rarely have reliable data."},
+ "plan-tx":{t:"A plan for ten minutes of evidence",
+  w:"Before the camera opens, the app lays out exactly what it needs at this site: four photos and two instrument checks, and why the nameplate shot matters most.",
+  y:"Same pattern as a guided consumer inspection: issue the plan first, then drive the camera. The user is an engineer, so instrument readings are in scope — not just what a camera can see.",
+  a:"The plan is generated from the component type, its BoQ line and a checklist. Checklists here are illustrative; real ones would be developed with the utility and the regulator."},
+ "cap-full":{t:"Guided capture, shot by shot",
+  w:"One shot at a time: a framing guide, a one-line instruction, GPS lock shown in the corner.",
+  y:"Free-form photo dumps are why naive photo-to-verdict tools fail. Every shot has a purpose the model chose, and arrives consistently framed, located and timestamped.",
+  a:"Blur and darkness are rejected on-device before upload; each accepted shot is compressed to keep a full site under a few MB."},
+ "cap-plate":{t:"The nameplate is the money shot",
+  w:"Fill the frame with the rating plate. The serial has to stay readable.",
+  y:"One photo carries both leakage checks: the rating (substitution — a 50 kVA unit billed as 100) and the serial (duplicates — the same asset claimed twice). The engineer never retypes either.",
+  a:"The plate is read by the model; rating and serial become structured fields, and the serial is checked against every prior record in the programme."},
+ "chk-earth":{t:"Instruments make problems bind",
+  w:"Photos done, now the reading: 18 Ω at the earth electrode, straight into the record. Then send.",
+  y:"A photo of an earth electrode can look perfect while the electrode does nothing. Numeric readings force suspected issues to bind — this is why the engineer's kit (earth tester, multimeter) is part of the design.",
+  a:"Readings enter as structured observations beside the photos. 'I can't do this one' is always available and is reported as skipped, never as passed."},
+ analyzing:{t:"Matched while it's still in front of you",
+  w:"Four photos and two readings go up. The progress lines are real steps, named: plate read, serial deduplicated, location checked, BoQ matched.",
+  y:"The verdict lands while the engineer is still at the site — so a discrepancy can be re-shot, challenged or confirmed on the spot, not discovered weeks later at a desk.",
+  a:"One model call returns a typed result: plan-match fields plus findings. The nameplate read is shown back so a misread can be corrected immediately."},
+ verdict:{t:"A discrepancy and two defects",
+  w:"The plan-match card separates identity (serial ✓, first sighting ✓, location ✓) from the problem: rating 50 kVA against a planned 100. Below, quality findings in a fixed grammar — what I see, what it means, the fix — worst first.",
+  y:"Substitution is not workmanship: the discrepancy and the defects are kept apart because different people act on them. The 'could not check' line is stated honestly — trust comes from admitting limits.",
+  a:"Severities and fixes are AI-judged from the photos and readings against the checklist; every finding cites its evidence. Thresholds shown are illustrative."},
+ poles:{t:"The fix loop",
+  w:"The poles list shows the lot as it really is: passed, open issue, fix confirmed, substituted, not found — each 'not found' a logged GPS visit. The contractor says P-09 is fixed; the engineer taps Re-assess.",
+  y:"The goal is fixed infrastructure, not a gotcha report. Every defect carries a re-check path cheap enough to use the same week.",
+  a:"An open question to settle with users: whether the contractor sees this same list directly, or only hears through the supervisor."},
+ reassess:{t:"Re-checks quote the original finding",
+  w:"The app shows the finding exactly as recorded three weeks ago, then asks for one photo of where the issue was.",
+  y:"A re-check is deliberately narrow — resolved or not, against the record. That keeps it to minutes, which is what makes 'fix and confirm' routine instead of exceptional.",
+  a:"The AI judges only this finding. It can't quietly pass the rest of the pole — anything else stays exactly as it was."},
+ "cap-stay":{t:"One photo, one question",
+  w:"Stay wire, anchor, base of the pole, one frame.",
+  y:"The before photo set the standard; the after photo answers it. Nothing else is asked for.",
+  a:"The before/after pair stays on the item's record permanently — evidence for the roll-up, not just a status flip."},
+ resolved:{t:"Resolved — and it says why",
+  w:"Not just a green tick: what is seen now, point by point against what was recorded. The minor insulator chip stays open — it wasn't part of this re-check. The engineer confirms.",
+  y:"Closure is explicit and auditable. A fix that doesn't hold can be reopened against the same photo pair.",
+  a:"Confirming decrements open-issue counts everywhere — lot overview, home screen, project report — from one underlying record."},
+ meters:{t:"Serials don't lie twice",
+  w:"While recording meters, the app flags M-5521887: photographed here in December, but already recorded in a different lot in March. Both records have photos and GPS.",
+  y:"Double invoicing is invisible site by site — each record looks perfect alone. Only a programme-wide serial check catches it, and only exhaustive capture makes that check complete.",
+  a:"Every serial is checked against all prior records at submission. The flag goes to oversight with both evidence bundles attached."},
+ report:{t:"The roll-up the programme sees",
+  w:"End of the day: coverage, discrepancies and quality for the lot, in the same numbers the oversight desk will see. One tap shares it.",
+  y:"The engineer sees exactly what the office sees — no parallel truth. Discrepancies are framed as plan-vs-ground facts, not accusations.",
+  a:"This feeds the oversight dashboard directly — that's the second walkthrough."},
+ end:{t:"The field loop, complete",
+  w:"Load the plan, assess every piece, match as you go, log findings, re-check fixes, roll it up.",
+  y:"When every piece goes through this loop, verification stops being an annual sampling event and becomes a property of the programme.",
+  a:"Next: what the programme side does with it — mismatches, flags and quality, with evidence attached."}
+};
+const strip=document.querySelector('.holder');
+const scenes=[...strip.querySelectorAll('.scene')];
+let idx=0;
+const $=id=>document.getElementById(id);
+function render(){
+  scenes.forEach(s=>s.classList.remove('active'));
+  const cur=scenes[idx];cur.classList.add('active');
+  const n=NOTES[cur.dataset.id]||{};
+  $('n-k').textContent=`SCENE ${idx+1}`;
+  $('n-title').textContent=n.t||'';
+  $('n-what').textContent=n.w||'';
+  $('n-why').textContent=n.y||'';
+  $('n-agent').textContent=n.a||'';
+  $('n-count').textContent=`${idx+1} / ${scenes.length}`;
+  $('prev').disabled=idx===0;
+  $('next').textContent=idx===scenes.length-1?'RESTART ↺':'NEXT →';
+  const dots=$('dots');dots.innerHTML='';
+  scenes.forEach((s,i)=>{const b=document.createElement('button');
+    b.title=(NOTES[s.dataset.id]||{}).t||s.dataset.id;
+    b.setAttribute('aria-current',i===idx?'true':'false');
+    b.setAttribute('aria-label',`Scene ${i+1}: ${b.title}`);
+    b.onclick=()=>{idx=i;render()};dots.appendChild(b);});
+}
+function step(d){idx=(idx+d+scenes.length)%scenes.length;render();}
+$('prev').onclick=()=>step(-1);
+$('next').onclick=()=>step(1);
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1);});
+strip.addEventListener('click',e=>{if(e.target.closest('[data-adv]'))step(1);});
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grid Last-Mile Verification — Concept</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+  :root{--paper:#F9F7F0;--ink:#121D26;--soft:#45535E;--steel:#39505E;--blue:#1C4E68;--teal:#14574B;--red:#A62310;--rule:#D6D2C4;
+    --mono:'IBM Plex Mono',monospace;--serif:'Source Serif 4',Georgia,serif;--disp:'Bricolage Grotesque',sans-serif}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--paper);color:var(--ink);font-family:var(--serif);line-height:1.6}
+  .wrap{max-width:860px;margin:0 auto;padding:60px 28px 80px}
+  .kick{font-family:var(--mono);font-size:12px;letter-spacing:.18em;color:var(--steel);text-transform:uppercase;margin-bottom:16px}
+  h1{font-family:var(--disp);font-weight:800;font-size:clamp(38px,6.6vw,60px);line-height:1.02;margin-bottom:16px}
+  .lede{font-size:19px;color:var(--soft);max-width:640px;margin-bottom:14px}
+  .fly{font-size:15.5px;max-width:640px;color:var(--soft);border-left:3px solid var(--rule);padding-left:16px;margin-bottom:16px}
+  .fly b{color:var(--ink)}
+  .assume{font-family:var(--mono);font-size:11.5px;color:var(--steel);max-width:640px;margin-bottom:44px;line-height:1.7}
+  .apps{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  @media(max-width:680px){.apps{grid-template-columns:1fr}}
+  .app{border:2px solid var(--ink)}
+  .app .head{padding:18px 20px 14px;color:#fff}
+  .app.field .head{background:var(--blue)} .app.over .head{background:var(--teal)}
+  .app .head .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em}
+  .app h2{font-family:var(--disp);font-weight:800;font-size:27px;line-height:1.05}
+  .app .head p{font-size:13px;opacity:.9;margin-top:4px}
+  .app ul{list-style:none;padding:14px 20px 18px;display:flex;flex-direction:column;gap:9px}
+  .app a{display:flex;justify-content:space-between;gap:12px;align-items:baseline;color:var(--ink);text-decoration:none;font-size:16px;border-bottom:1px solid var(--rule);padding-bottom:9px}
+  .app.field a:hover{color:var(--blue)} .app.over a:hover{color:var(--teal)}
+  .app a .m{font-family:var(--mono);font-size:11px;color:var(--steel);white-space:nowrap}
+  a:focus-visible{outline:3px solid var(--steel);outline-offset:2px}
+  footer{margin-top:48px;font-family:var(--mono);font-size:12px;color:var(--steel);line-height:1.8}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kick">Grid last-mile verification · concept mockup · Dec 2026</div>
+  <h1>Every connection, verified before it's paid for.</h1>
+  <p class="lede">Electricity-access programmes pay contractors to build last-mile grid infrastructure: poles, transformers, service drops, meters. Two problems recur. <b>Quality</b> — is the work built safely, to code? And <b>leakage</b> — does what was invoiced actually exist, at the rating and location claimed?</p>
+  <p class="fly">The idea: the utility's site engineer runs <b>every installed piece</b> through an AI-guided assessment — photos, nameplate reads, GPS, instrument readings — against a structured plan extracted from the bill of quantities. Discrepancies and code issues surface on site, fixes are re-checked, and the programme side sees an evidence-backed roll-up instead of relying on sampled audits.</p>
+  <p class="assume">Working concept, no name yet. All places, contractors, quantities and thresholds below are fictional; checklists are illustrative and would be developed with the utility and the regulator. Kenya is the first case in mind.</p>
+  <div class="apps">
+    <div class="app field">
+      <div class="head"><div class="k">SIDE 1 · IN THE FIELD</div><h2>Field app</h2><p>The utility site engineer, phone in hand, at a transformer site.</p></div>
+      <ul>
+        <li><a href="01-field-walkthrough.html">Interactive walkthrough <span class="m">16 SCENES · GUIDED</span></a></li>
+        <li><a href="grid-verification-mockup.html">Sandbox mockup <span class="m">FREE TAP-THROUGH</span></a></li>
+      </ul>
+    </div>
+    <div class="app over">
+      <div class="head"><div class="k">SIDE 2 · PROGRAMME OVERSIGHT</div><h2>Oversight view</h2><p>The desk that approves payment: mismatches, flags and quality, with evidence.</p></div>
+      <ul>
+        <li><a href="02-oversight-walkthrough.html">Interactive walkthrough <span class="m">6 SCENES · GUIDED</span></a></li>
+      </ul>
+    </div>
+  </div>
+  <footer>
+    <p>Walkthroughs: tap the glowing element, use the NEXT button, or arrow keys.</p>
+    <p>Self-contained HTML — no server, no tracking; graphics are schematic stand-ins for field photos. Fonts load from Google Fonts when online.</p>
+  </footer>
+</div>
+</body>
+</html>

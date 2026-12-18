@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oversight Walkthrough — Grid Verification Concept</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+  :root{
+    --stage:#0D1512; --stage-2:#17241E; --card:#F4F1E6; --card-ink:#1B2730;
+    --accent:#2E8A72; --accent-deep:#14574B; --amber:#E0A429; --steel:#8FA99F;
+    --mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+    --sans:'IBM Plex Sans',system-ui,'Segoe UI',Roboto,sans-serif;
+    --disp:'Bricolage Grotesque','Arial Narrow',sans-serif;
+    --d-bg:#F0F3F2; --d-ink:#16211E; --d-soft:#53635D; --d-line:#D3DCD8;
+    --d-brand:#14574B; --ok-bg:#D6E8CE; --ok-ink:#1F3D14; --warn-bg:#F7E3B8; --warn-ink:#4A3305;
+    --bad-bg:#F6D6D2; --bad-ink:#5B1410; --mut-bg:#E1E7E5; --mut-ink:#3C4A45;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--stage);background-image:radial-gradient(1200px 600px at 70% -10%,var(--stage-2),var(--stage));color:#DCE8E3;font-family:var(--sans);min-height:100vh}
+  button{font-family:inherit;cursor:pointer}
+  :focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+  .bar{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:16px 26px;border-bottom:1px solid #24352E}
+  .brand{font-family:var(--disp);font-weight:800;font-size:20px;color:#F4F1E6}
+  .brand em{font-style:normal;color:var(--accent)}
+  .bar .sub{font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--steel);text-transform:uppercase}
+  .bar .spacer{flex:1}
+  .bar a{color:var(--steel);font-family:var(--mono);font-size:12px}
+  .stage{display:flex;gap:40px;justify-content:center;align-items:flex-start;padding:34px 24px 60px;flex-wrap:wrap}
+
+  /* ---------- browser window ---------- */
+  .winwrap{flex:0 1 760px;min-width:320px}
+  .win{background:#DDE4E1;border-radius:12px;box-shadow:0 22px 70px rgba(0,0,0,.5),0 0 0 1px #24352E;overflow:hidden}
+  .winbar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#C9D2CE}
+  .winbar .dots3{display:flex;gap:6px}
+  .winbar .dots3 i{width:11px;height:11px;border-radius:50%;background:#9FABA6}
+  .winbar .url{flex:1;background:#fff;border-radius:7px;font-family:var(--mono);font-size:11px;color:#53635D;padding:5px 11px}
+  .winbody{position:relative;height:640px;background:var(--d-bg);color:var(--d-ink)}
+  .scene{position:absolute;inset:0;display:none;flex-direction:column;overflow-y:auto;padding:18px 22px}
+  .scene.active{display:flex}
+
+  .dh{margin-bottom:12px}
+  .dh h1{font-family:var(--disp);font-weight:800;font-size:21px;color:var(--d-brand)}
+  .dh .sub{font-size:12px;color:var(--d-soft);margin-top:2px}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+  .kpi{background:#fff;border:1px solid var(--d-line);border-radius:11px;padding:10px 12px}
+  .kpi .kl{font-size:9.5px;letter-spacing:.08em;font-weight:800;text-transform:uppercase;color:var(--d-soft)}
+  .kpi .kv2{font-size:21px;font-weight:800;margin-top:2px}
+  .kpi .kn{font-size:10.5px;color:var(--d-soft);margin-top:1px}
+  .panel{background:#fff;border:1px solid var(--d-line);border-radius:12px;padding:13px 15px;margin-bottom:12px}
+  .panel h2{font-size:13px;font-weight:800;color:var(--d-brand);margin-bottom:3px}
+  .panel .pn{font-size:11px;color:var(--d-soft);margin-bottom:8px}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th{text-align:left;font-size:9.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--d-soft);padding:6px 7px;border-bottom:1.5px solid var(--d-line);white-space:nowrap}
+  td{padding:8px 7px;border-bottom:1px solid #E5EBE8;vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  td.num,th.num{text-align:right}
+  td.bad{color:#9B1C12;font-weight:700} td.okc{color:var(--ok-ink);font-weight:700}
+  tr.hot td{background:#FBF3F2}
+  .chip{display:inline-block;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700;white-space:nowrap}
+  .chip.ok{background:var(--ok-bg);color:var(--ok-ink)} .chip.warn{background:var(--warn-bg);color:var(--warn-ink)}
+  .chip.bad{background:var(--bad-bg);color:var(--bad-ink)} .chip.mut{background:var(--mut-bg);color:var(--mut-ink)}
+  .flag{border:1px solid var(--d-line);border-left:5px solid #B3261E;border-radius:11px;padding:10px 12px;margin-bottom:9px;background:#fff}
+  .flag.warnf{border-left-color:#C98D00}
+  .flag .ft{font-size:12.5px;font-weight:750;margin:4px 0 2px}
+  .flag p{font-size:11px;color:var(--d-soft);line-height:1.45}
+  .sevbar{display:flex;align-items:center;gap:9px;margin:6px 0;font-size:11.5px}
+  .sevbar .lab{width:64px;flex:none;font-weight:650}
+  .sevbar .tr2{flex:1;height:10px;border-radius:6px;background:var(--mut-bg);overflow:hidden}
+  .sevbar .tr2 i{display:block;height:100%}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .ev-ph{background:#39474F;border-radius:10px;height:190px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .ev-ph svg{width:100%;height:100%}
+  .kv{display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:6px 0;border-bottom:1px dashed var(--d-line)}
+  .kv:last-child{border-bottom:none}
+  .kv b{font-weight:700;text-align:right}
+  .meta-mono{font-family:var(--mono);font-size:10px;color:var(--d-soft);margin-top:6px}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .abtn{border:1.5px solid var(--d-line);background:#fff;border-radius:9px;padding:8px 12px;font-size:11.5px;font-weight:700;color:var(--d-ink)}
+  .abtn.primary{background:var(--d-brand);border-color:var(--d-brand);color:#fff}
+  .endwrap{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:14px;height:100%}
+  .endwrap h1{font-family:var(--disp);font-weight:800;font-size:26px;color:var(--d-brand)}
+  .endwrap p{font-size:13px;color:var(--d-soft);max-width:440px;line-height:1.55}
+
+  .adv{position:relative}
+  .adv.pulse::after{content:"";position:absolute;inset:-6px;border:2.5px solid var(--amber);border-radius:inherit;animation:pulse 1.6s ease-out infinite;pointer-events:none;border-radius:12px}
+  @keyframes pulse{0%{opacity:.9;transform:scale(.985)}70%{opacity:0;transform:scale(1.02)}100%{opacity:0}}
+  @media (prefers-reduced-motion:reduce){.adv.pulse::after{animation:none;opacity:.7}}
+
+  /* narration */
+  .notep{flex:0 1 430px;min-width:320px;max-width:470px;position:sticky;top:26px}
+  .notecard{background:var(--card);color:var(--card-ink);padding:26px 28px;border-radius:4px;box-shadow:0 16px 44px rgba(0,0,0,.4)}
+  .notecard .k{font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--accent-deep);text-transform:uppercase}
+  .notecard h3{font-family:var(--disp);font-weight:800;font-size:24px;line-height:1.05;margin:8px 0 14px;text-wrap:balance}
+  .notecard .fld{margin-bottom:13px}
+  .notecard .fld b{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#5E6E63;margin-bottom:4px}
+  .notecard .fld p{font-size:14px;line-height:1.55}
+  .navrow{display:flex;gap:10px;margin-top:18px;align-items:center}
+  .navrow button{flex:0 0 auto;background:var(--card-ink);color:var(--card);border:0;font-family:var(--mono);font-size:12.5px;letter-spacing:.06em;padding:10px 18px}
+  .navrow button:disabled{opacity:.35;cursor:default}
+  .navrow .cnt{font-family:var(--mono);font-size:12px;color:#5E6E63;flex:1;text-align:center}
+  .dots{display:flex;gap:4px;flex-wrap:wrap;margin-top:14px}
+  .dots button{width:14px;height:14px;border-radius:50%;border:1.5px solid #7E8E86;background:transparent;padding:0}
+  .dots button[aria-current="true"]{background:var(--accent-deep);border-color:var(--accent-deep)}
+  .hint{font-family:var(--mono);font-size:11px;color:var(--steel);margin-top:14px;line-height:1.7}
+  @media (max-width:1270px){.notep{position:static;flex:1 1 100%;max-width:560px}}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <span class="brand">OVERSIGHT<em>.</em></span>
+  <span class="sub">Programme view · walkthrough mockup</span>
+  <span class="spacer"></span>
+  <a href="index.html">← Back to overview</a>
+  <a href="01-field-walkthrough.html">Field walkthrough →</a>
+</div>
+
+<div class="stage">
+<div class="winwrap"><div class="win">
+  <div class="winbar"><div class="dots3"><i></i><i></i><i></i></div><div class="url">oversight.example — Last-Mile Electrification Programme (fictional data)</div></div>
+  <div class="winbody">
+
+  <!-- D1 PORTFOLIO -->
+  <section class="scene" data-id="portfolio">
+    <div class="dh"><h1>Verification oversight — programme portfolio</h1><div class="sub">Built from field submissions: photos, nameplate reads, GPS, instrument readings</div></div>
+    <div class="kpis">
+      <div class="kpi"><div class="kl">Items verified</div><div class="kv2">87%</div><div class="kn">1,237 of 1,420 · Lot 3 in progress</div></div>
+      <div class="kpi"><div class="kl">Invoiced value flagged</div><div class="kv2" style="color:#9B1C12">KES 2.9M</div><div class="kn">of KES 48.6M · Lot 3</div></div>
+      <div class="kpi"><div class="kl">Serious defects open</div><div class="kv2">2</div><div class="kn">5 fixes confirmed by re-check</div></div>
+      <div class="kpi"><div class="kl">Duplicate serials</div><div class="kv2">1</div><div class="kn">meter recorded in two lots</div></div>
+    </div>
+    <div class="panel adv pulse">
+      <h2>Lots</h2>
+      <div class="pn">One row per contract lot</div>
+      <table>
+        <tr><th>Lot</th><th>Contractor</th><th class="num">Assessed</th><th class="num">Open issues</th><th class="num">Flags</th><th class="num">Value flagged</th></tr>
+        <tr><td>1 · Kisiwa Flats Densification</td><td>Nyota Contractors Ltd</td><td class="num okc">100%</td><td class="num">2 minor</td><td class="num">—</td><td class="num">—</td></tr>
+        <tr class="hot" data-adv style="cursor:pointer"><td><b>3 · Makutano B Last-Mile</b></td><td>Simba Electrical Works Ltd</td><td class="num">87%</td><td class="num">14</td><td class="num bad">4</td><td class="num bad">KES 2.9M</td></tr>
+        <tr><td>7 · Mlima Ridge Extension</td><td>Pamoja Power Services Ltd</td><td class="num">0%</td><td class="num">—</td><td class="num">—</td><td class="num">plan loaded</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <!-- D2 FLAGS QUEUE -->
+  <section class="scene" data-id="flags">
+    <div class="dh"><h1>Lot 3 · Flags needing a decision</h1><div class="sub">Raised automatically when the ground contradicts the invoice</div></div>
+    <div class="flag adv pulse" data-adv style="cursor:pointer">
+      <span class="chip bad">Substitution</span><span class="chip mut" style="margin-left:6px">Evidence attached</span>
+      <div class="ft">Transformer rated at half the invoiced size</div>
+      <p>TX-01, Makutano B market junction. Nameplate read 50 kVA; BoQ line 4.2 and invoice say 100 kVA. Open for the evidence bundle →</p>
+    </div>
+    <div class="flag">
+      <span class="chip bad">Duplicate serial</span>
+      <div class="ft">Meter M-5521887 recorded in two lots</div>
+      <p>HH-032 (Lot 3, 04 Dec) and HH-117 (Lot 1, 14 Mar). One physical meter cannot serve both records. Possible double invoicing.</p>
+    </div>
+    <div class="flag">
+      <span class="chip bad">Not found</span>
+      <div class="ft">6 connections absent at claimed addresses</div>
+      <p>Six premises on the connection list had no service drop, meter or ready board on visit. Each visit logged with GPS and premises photos.</p>
+    </div>
+    <div class="flag warnf">
+      <span class="chip warn">Substitution</span>
+      <div class="ft">Wooden pole where concrete was invoiced</div>
+      <p>P-22, Ridge spur. BoQ specifies concrete 11 m; a wooden pole is installed and photographed.</p>
+    </div>
+  </section>
+
+  <!-- D3 EVIDENCE -->
+  <section class="scene" data-id="evidence">
+    <div class="dh"><h1>Flag · TX-01 rating substitution</h1><div class="sub">Everything the decision needs, from one field visit</div></div>
+    <div class="cols">
+      <div class="panel" style="margin-bottom:0">
+        <h2>Evidence — nameplate, as photographed</h2>
+        <div class="ev-ph"><svg viewBox="0 0 320 240" preserveAspectRatio="xMidYMid meet"><use href="#sc-tx-plate"/></svg></div>
+        <div class="meta-mono">18 DEC 2026 09:47 · GPS −0.4213, 36.9608 (12 m from planned point) · site engineer, Lot 3</div>
+      </div>
+      <div class="panel" style="margin-bottom:0">
+        <h2>Claim vs ground</h2>
+        <div class="kv"><span>BoQ line 4.2 · invoiced</span><b>100 kVA · KES 1,180,000</b></div>
+        <div class="kv"><span>Nameplate, read by AI</span><b style="color:#9B1C12">50 kVA</b></div>
+        <div class="kv"><span>Serial</span><b>TX-88412 · first sighting ✓</b></div>
+        <div class="kv"><span>Location vs plan</span><b>Within 12 m ✓</b></div>
+        <div class="kv"><span>Indicative value gap</span><b style="color:#9B1C12">≈ KES 540,000</b></div>
+        <div class="actions">
+          <button class="abtn primary">Hold this line at certification</button>
+          <button class="abtn">Request replacement</button>
+          <button class="abtn">Order site visit</button>
+        </div>
+        <div class="meta-mono">Actions illustrative — real remedies follow the contract.</div>
+      </div>
+    </div>
+    <button class="abtn adv pulse" data-adv style="margin-top:12px;align-self:flex-end">Back to the lot →</button>
+  </section>
+
+  <!-- D4 INVOICED VS VERIFIED -->
+  <section class="scene" data-id="table">
+    <div class="dh"><h1>Lot 3 · Invoiced vs verified on the ground</h1><div class="sub">"Verified" = photographed, located, and matched to the plan by serial or position</div></div>
+    <div class="panel adv pulse">
+      <table>
+        <tr><th>BoQ item</th><th class="num">Invoiced</th><th class="num">Verified</th><th class="num">Not found</th><th>Flag</th></tr>
+        <tr><td>Distribution transformer, 100 kVA</td><td class="num">1</td><td class="num bad">0</td><td class="num">—</td><td class="bad">50 kVA installed — substitution</td></tr>
+        <tr><td>LV poles, concrete 11 m</td><td class="num">40</td><td class="num">35</td><td class="num bad">2</td><td>1 wooden substituted · 2 pending</td></tr>
+        <tr><td>ABC conductor (km)</td><td class="num">2.4</td><td class="num">2.1</td><td class="num">—</td><td>0.3 km pending</td></tr>
+        <tr><td>Junction boxes</td><td class="num">8</td><td class="num okc">8</td><td class="num">—</td><td>—</td></tr>
+        <tr><td>Service connections</td><td class="num">120</td><td class="num">109</td><td class="num bad">6</td><td>5 pending</td></tr>
+        <tr><td>Meters, single-phase</td><td class="num">120</td><td class="num">112</td><td class="num bad">6</td><td class="bad">1 duplicate serial pair</td></tr>
+      </table>
+    </div>
+    <div class="panel"><h2>Reading this before certifying payment</h2>
+      <div class="pn" style="margin-bottom:0">Every number traces to item records with photos and GPS. Gaps are facts about the ground, not conclusions about intent — the flags queue carries the items that need a human decision.</div>
+    </div>
+  </section>
+
+  <!-- D5 QUALITY -->
+  <section class="scene" data-id="quality">
+    <div class="dh"><h1>Lot 3 · Quality</h1><div class="sub">20 findings across 1,237 assessed items · AI-judged from photos and instrument readings</div></div>
+    <div class="panel">
+      <h2>Findings by severity</h2>
+      <div class="sevbar"><span class="lab">Serious</span><div class="tr2"><i style="width:15%;background:#B3261E"></i></div><span>3 — 2 open</span></div>
+      <div class="sevbar"><span class="lab">Moderate</span><div class="tr2"><i style="width:55%;background:#C98D00"></i></div><span>11 — 9 open</span></div>
+      <div class="sevbar"><span class="lab">Minor</span><div class="tr2"><i style="width:30%;background:#7C8B96"></i></div><span>6 — 4 open</span></div>
+      <div class="pn" style="margin-top:8px">5 fixes confirmed by photographic re-check · re-check closes the loop within days, not audit cycles</div>
+    </div>
+    <div class="panel">
+      <h2>Most common issues this lot</h2>
+      <table>
+        <tr><th>Issue</th><th class="num">Count</th><th>Pattern</th></tr>
+        <tr><td>Earth resistance above threshold</td><td class="num">3</td><td>All on the ridge section — likely soil, not workmanship</td></tr>
+        <tr><td>Unsupported cable tails</td><td class="num">3</td><td>Same crew, same fortnight</td></tr>
+        <tr><td>Meter boxes not sealed</td><td class="num">2</td><td>—</td></tr>
+      </table>
+    </div>
+    <button class="abtn adv pulse" data-adv style="align-self:flex-end">Finish →</button>
+  </section>
+
+  <!-- D6 END -->
+  <section class="scene" data-id="end">
+    <div class="endwrap">
+      <h1>Continuous verification, not sampled audits.</h1>
+      <p>Every installed piece is assessed in the field app; every claim is matched against the BoQ; every discrepancy arrives here with photos, GPS and readings attached. Payment certification gets evidence by default — and randomized audits become the backstop, not the system.</p>
+      <p style="font-family:var(--mono);font-size:10.5px">All names, places, quantities and thresholds fictional · checklists illustrative</p>
+      <a class="abtn primary" href="01-field-walkthrough.html" style="text-decoration:none">Replay the field walkthrough</a>
+      <button class="abtn adv pulse" data-adv>Restart this one ↺</button>
+    </div>
+  </section>
+
+  </div>
+</div></div>
+
+<aside class="notep" aria-live="polite">
+  <div class="notecard">
+    <div class="k" id="n-k">SCENE 1</div>
+    <h3 id="n-title">—</h3>
+    <div class="fld"><b>What's happening</b><p id="n-what">—</p></div>
+    <div class="fld"><b>Why it's designed this way</b><p id="n-why">—</p></div>
+    <div class="fld"><b>Behind the screen</b><p id="n-agent">—</p></div>
+    <div class="navrow">
+      <button id="prev">← BACK</button>
+      <span class="cnt" id="n-count">1 / 6</span>
+      <button id="next">NEXT →</button>
+    </div>
+    <div class="dots" id="dots" role="tablist" aria-label="Scenes"></div>
+  </div>
+  <p class="hint">Tap the glowing element — or use NEXT / arrow keys. Who exactly sits at this desk (utility PIU, Bank TTL, fiduciary team) is an open question the mockup leaves deliberately unanswered.</p>
+</aside>
+</div>
+
+<svg width="0" height="0" style="position:absolute">
+<defs>
+<symbol id="sc-tx-plate" viewBox="0 0 320 240">
+  <rect width="320" height="240" fill="#39474F"/>
+  <rect x="58" y="48" width="204" height="144" rx="8" fill="#AEBDC6" stroke="#DCE6EB" stroke-width="2"/>
+  <circle cx="72" cy="62" r="3.5" fill="#6E7F8A"/><circle cx="248" cy="62" r="3.5" fill="#6E7F8A"/><circle cx="72" cy="178" r="3.5" fill="#6E7F8A"/><circle cx="248" cy="178" r="3.5" fill="#6E7F8A"/>
+  <text x="160" y="84" text-anchor="middle" font-family="Arial" font-size="13" font-weight="bold" fill="#2A363E">DISTRIBUTION TRANSFORMER</text>
+  <text x="160" y="112" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold" fill="#1E2930">50 kVA</text>
+  <text x="160" y="136" text-anchor="middle" font-family="Arial" font-size="13" fill="#2A363E">11000 / 415 V · Dyn11 · 2025</text>
+  <text x="160" y="162" text-anchor="middle" font-family="Arial" font-size="14" font-weight="bold" fill="#1E2930">SER. NO TX-88412</text>
+  <text x="160" y="182" text-anchor="middle" font-family="Arial" font-size="9" fill="#55646E">(FICTIONAL PLATE FOR MOCKUP)</text>
+</symbol>
+</defs>
+</svg>
+
+<script>
+const NOTES={
+ portfolio:{t:"What the programme side opens",
+  w:"The portfolio: each contract lot with verification coverage, open issues and — first among the numbers — invoiced value flagged. Lot 3 is the one asking for attention.",
+  y:"The headline is money, not defect counts: 'KES 2.9M of invoiced value is contradicted by the ground' is the sentence a fiduciary desk acts on. Coverage sits beside it because a flag rate only means something against exhaustive assessment.",
+  a:"Every figure aggregates field submissions — photographed, located items. Nothing on this screen is self-reported by a contractor."},
+ flags:{t:"A queue of decisions, not a data swamp",
+  w:"Four flags for Lot 3, each one a case where the ground contradicts the invoice: a rating substitution, a duplicate serial across lots, six connections that don't exist, a pole-class substitution.",
+  y:"Oversight attention is the scarcest resource in the chain. The dashboard escalates only contradictions — everything that matched quietly stays out of the way.",
+  a:"Flags are raised automatically at submission time by the plan-match step. What severity of mismatch escalates would be a programme-level setting."},
+ evidence:{t:"Every flag opens to evidence",
+  w:"The transformer flag, opened: the nameplate photo as taken, the AI's read beside the BoQ line, GPS and timestamp, the serial's first-sighting check, and an indicative value gap. Action buttons show where a decision would go.",
+  y:"A flag without evidence is an allegation; this is a photograph with coordinates. It is concrete enough to act on and concrete enough for the contractor to contest — both matter.",
+  a:"The bundle assembles itself from the field record; nobody compiles it. The actions are illustrative — real remedies follow the contract and the programme's procedures."},
+ table:{t:"Invoiced vs verified, line by line",
+  w:"The lot's BoQ, with what the field has actually confirmed against each line: quantities verified, not found, pending, flagged.",
+  y:"This is the payment lens. Certification against this table means certifying against evidence by default — the burden shifts from 'prove something is wrong' to 'the record shows what's there'.",
+  a:"'Verified' is strictly defined: photographed, located, matched by serial or position. Pending and not-found are kept distinct — one is schedule, the other is a finding."},
+ quality:{t:"Quality, aggregated into patterns",
+  w:"Findings by severity with open-vs-fixed counts, then the recurring issues: three high earth readings all on one soil section, three identical workmanship slips from one crew.",
+  y:"Single defects get fixed in the field loop; patterns are what oversight is for. 'Same crew, same fortnight' turns a defect list into a supervision conversation.",
+  a:"The same finding objects the engineer saw on site, grouped. Re-checks keep this honest — 'fixed' here means photographed fixed, not reported fixed."},
+ end:{t:"The claim this mockup makes",
+  w:"The full chain: exhaustive field assessment → automatic plan-matching → evidence-backed flags → payment certification with the record in front of it.",
+  y:"The cost of verifying everything has collapsed — a site engineer with a phone, guided by a model, covers a lot as they commission it. When verification is continuous, leakage has to beat the system every single time.",
+  a:"Who sits at this desk, what the plan documents are in practice, and which remedies attach to which flags are the open questions to settle with a real programme."}
+};
+const strip=document.querySelector('.winbody');
+const scenes=[...strip.querySelectorAll('.scene')];
+let idx=0;
+const $=id=>document.getElementById(id);
+function render(){
+  scenes.forEach(s=>s.classList.remove('active'));
+  const cur=scenes[idx];cur.classList.add('active');
+  const n=NOTES[cur.dataset.id]||{};
+  $('n-k').textContent=`SCENE ${idx+1}`;
+  $('n-title').textContent=n.t||'';
+  $('n-what').textContent=n.w||'';
+  $('n-why').textContent=n.y||'';
+  $('n-agent').textContent=n.a||'';
+  $('n-count').textContent=`${idx+1} / ${scenes.length}`;
+  $('prev').disabled=idx===0;
+  $('next').textContent=idx===scenes.length-1?'RESTART ↺':'NEXT →';
+  const dots=$('dots');dots.innerHTML='';
+  scenes.forEach((s,i)=>{const b=document.createElement('button');
+    b.title=(NOTES[s.dataset.id]||{}).t||s.dataset.id;
+    b.setAttribute('aria-current',i===idx?'true':'false');
+    b.setAttribute('aria-label',`Scene ${i+1}: ${b.title}`);
+    b.onclick=()=>{idx=i;render()};dots.appendChild(b);});
+}
+function step(d){idx=(idx+d+scenes.length)%scenes.length;render();}
+$('prev').onclick=()=>step(-1);
+$('next').onclick=()=>step(1);
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1);});
+strip.addEventListener('click',e=>{if(e.target.closest('[data-adv]'))step(1);});
+render();
+</script>
+</body>
+</html>
