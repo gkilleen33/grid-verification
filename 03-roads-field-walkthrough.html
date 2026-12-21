@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Field App Walkthrough — Rural Roads Verification Concept</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+  :root{
+    /* stage */
+    --stage:#0D151C; --stage-2:#17242E; --card:#F4F1E6; --card-ink:#1B2730;
+    --accent:#3E7CA6; --accent-deep:#1C4E68; --amber:#E0A429; --steel:#8FA3B0;
+    --mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+    --sans:'IBM Plex Sans',system-ui,'Segoe UI',Roboto,sans-serif;
+    --disp:'Bricolage Grotesque','Arial Narrow',sans-serif;
+    /* phone ui */
+    --p-bg:#EEF2F5; --p-ink:#16212B; --p-soft:#5A6B77; --p-line:#D5DDE3;
+    --p-brand:#1F4E6B; --p-brand2:#2E6E94; --p-wash:#E7EEF3;
+    --ok-bg:#D6E8CE; --ok-ink:#1F3D14; --warn-bg:#F7E3B8; --warn-ink:#4A3305;
+    --bad-bg:#F6D6D2; --bad-ink:#5B1410; --mut-bg:#E2E8ED; --mut-ink:#3C4A55;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--stage);background-image:radial-gradient(1200px 600px at 70% -10%,var(--stage-2),var(--stage));color:#DCE5EC;font-family:var(--sans);min-height:100vh}
+  button{font-family:inherit;cursor:pointer}
+  :focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+
+  .bar{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:16px 26px;border-bottom:1px solid #243543}
+  .brand{font-family:var(--disp);font-weight:800;font-size:20px;color:#F4F1E6}
+  .brand em{font-style:normal;color:var(--accent)}
+  .bar .sub{font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--steel);text-transform:uppercase}
+  .bar .spacer{flex:1}
+  .bar a{color:var(--steel);font-family:var(--mono);font-size:12px}
+
+  .stage{display:flex;gap:44px;justify-content:center;align-items:flex-start;padding:34px 24px 60px;flex-wrap:wrap}
+
+  /* ---------- phone ---------- */
+  .phone-wrap{flex:0 0 auto}
+  .phone{width:372px;height:772px;background:#0B0B0C;border-radius:38px;padding:10px;box-shadow:0 22px 70px rgba(0,0,0,.55),0 0 0 1px #243543;position:relative}
+  .holder{width:100%;height:100%;border-radius:29px;overflow:hidden;background:var(--p-bg);position:relative}
+  .notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:120px;height:24px;background:#0B0B0C;border-radius:0 0 14px 14px;z-index:60}
+  .scene{position:absolute;inset:0;display:none;flex-direction:column;background:var(--p-bg);color:var(--p-ink)}
+  .scene.active{display:flex}
+
+  .sb{height:38px;flex:0 0 38px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 22px 4px;font-size:11.5px;font-weight:600;color:var(--p-ink)}
+  .sb .r{display:flex;gap:6px;align-items:center;font-weight:500}
+  .sb .cell{font-size:10px}
+  .batt{width:20px;height:10px;border:1.5px solid var(--p-ink);border-radius:2.5px;position:relative}
+  .batt::after{content:"";position:absolute;inset:1.5px;right:30%;background:var(--p-ink)}
+
+  .ah{display:flex;align-items:center;gap:10px;padding:8px 14px 10px;border-bottom:1px solid var(--p-line)}
+  .ah .back{width:30px;height:30px;flex:none;border:1.5px solid var(--p-line);border-radius:8px;background:#fff;font-size:14px;color:var(--p-soft)}
+  .ah .t{font-weight:700;font-size:15px;flex:1;line-height:1.15}
+  .ah .t small{display:block;font-weight:500;font-size:10.5px;color:var(--p-soft)}
+  .ah .step{font-family:var(--mono);font-size:10.5px;color:var(--p-soft);white-space:nowrap}
+
+  .body{flex:1;overflow:hidden auto;padding:12px 14px 16px}
+
+  .h-title{font-family:var(--disp);font-weight:800;font-size:24px;line-height:1.05;color:var(--p-brand)}
+  .h-sub{font-size:12.5px;color:var(--p-soft);line-height:1.45}
+  .card{background:#fff;border:1px solid var(--p-line);border-radius:14px;padding:12px;margin-bottom:10px}
+  .seclabel{font-size:10.5px;letter-spacing:.09em;color:var(--p-soft);font-weight:800;text-transform:uppercase;margin:10px 2px 7px}
+  .card .seclabel{margin:0 0 7px}
+  .h3{font-size:15px;font-weight:700;line-height:1.25}
+  .note{font-size:12px;color:var(--p-soft);line-height:1.45}
+  .big{font-size:13.5px;line-height:1.5}
+  .chip{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
+  .chip.ok{background:var(--ok-bg);color:var(--ok-ink)} .chip.warn{background:var(--warn-bg);color:var(--warn-ink)}
+  .chip.bad{background:var(--bad-bg);color:var(--bad-ink)} .chip.mut{background:var(--mut-bg);color:var(--mut-ink)}
+  .chiprow{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+  .btn{display:block;width:100%;padding:13px;border-radius:13px;background:var(--p-brand);color:#fff;font-size:14.5px;font-weight:700;text-align:center;border:none;margin-top:4px}
+  .btn.sec{background:var(--mut-bg);color:var(--p-brand)}
+  .btn.sm{padding:8px 11px;font-size:12px;width:auto;display:inline-block;border-radius:9px;margin:0}
+  .bbar{height:7px;border-radius:99px;background:var(--mut-bg);overflow:hidden;margin:7px 0 5px}
+  .bbar i{display:block;height:100%;background:var(--p-brand2)}
+  .row{display:flex;align-items:center;gap:9px;padding:10px 2px;border-top:1px solid var(--p-line)}
+  .row:first-child{border-top:none}
+  .row .grow{flex:1;min-width:0}
+  .row .ttl{font-size:13.5px;font-weight:650}
+  .row .meta{font-size:11.5px;color:var(--p-soft);margin-top:1px;line-height:1.35}
+  .kv{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;padding:7px 0;border-bottom:1px dashed var(--p-line)}
+  .kv:last-child{border-bottom:none}
+  .kv b{font-weight:700;text-align:right}
+  .find{border:1px solid var(--p-line);border-left:5px solid var(--mut-ink);border-radius:12px;background:#fff;padding:11px;margin-bottom:9px}
+  .find.serious{border-left-color:#B3261E} .find.moderate{border-left-color:#C98D00} .find.minor{border-left-color:#7C8B96}
+  .find h4{font-size:14px;font-weight:750;margin:5px 0 2px}
+  .find .fl{font-size:10px;letter-spacing:.07em;font-weight:800;text-transform:uppercase;color:var(--p-soft);margin-top:7px}
+  .find p{font-size:12px;line-height:1.45;margin-top:2px}
+  .verdict-chip{display:inline-block;padding:6px 12px;border-radius:9px;font-weight:800;letter-spacing:.07em;font-size:11.5px}
+  .numwrap{display:flex;align-items:center;gap:10px;margin:10px 0 4px}
+  .numwrap .val{flex:0 0 110px;padding:12px;font-size:22px;font-weight:700;border:1.5px solid var(--p-brand2);border-radius:13px;background:#fff;text-align:center}
+  .numwrap .unit{font-size:19px;font-weight:700;color:var(--p-soft)}
+
+  /* camera */
+  .vf{flex:1;position:relative;background:#232E36;display:flex;flex-direction:column;overflow:hidden}
+  .vf-top{position:absolute;top:0;left:0;right:0;padding:14px 16px;background:linear-gradient(rgba(8,13,18,.88),rgba(8,13,18,0));color:#fff;z-index:5}
+  .vf-top .cnt{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+  .vf-top .ti{font-size:16px;font-weight:750;margin-top:2px}
+  .vf-top .no{font-size:12px;opacity:.85;margin-top:2px;line-height:1.35}
+  .vf-scene{flex:1;display:flex;align-items:center;justify-content:center}
+  .vf-scene svg{width:100%;height:100%}
+  .guide{position:absolute;inset:86px 22px 130px;z-index:4;pointer-events:none}
+  .guide i{position:absolute;width:24px;height:24px;border:3px solid rgba(255,255,255,.8)}
+  .guide i:nth-child(1){top:0;left:0;border-right:0;border-bottom:0}
+  .guide i:nth-child(2){top:0;right:0;border-left:0;border-bottom:0}
+  .guide i:nth-child(3){bottom:0;left:0;border-right:0;border-top:0}
+  .guide i:nth-child(4){bottom:0;right:0;border-left:0;border-top:0}
+  .vf-bot{position:absolute;left:0;right:0;bottom:0;padding:12px 16px 18px;background:linear-gradient(rgba(8,13,18,0),rgba(8,13,18,.85));z-index:5}
+  .thumbs{display:flex;gap:7px;margin-bottom:11px;min-height:40px}
+  .thumb{width:40px;height:40px;border-radius:8px;background:#36434D;border:2px solid rgba(255,255,255,.7);overflow:hidden}
+  .thumb svg{width:100%;height:100%}
+  .shutrow{display:flex;align-items:center;justify-content:center;gap:40px}
+  .shutter{width:62px;height:62px;border-radius:50%;background:#fff;border:5px solid rgba(255,255,255,.4);background-clip:padding-box}
+  .gps{position:absolute;right:14px;top:92px;z-index:5;font-family:var(--mono);font-size:9.5px;color:#CFE3D2;background:rgba(0,0,0,.45);padding:3px 7px;border-radius:7px}
+
+  .scanline{display:flex;align-items:center;gap:9px;background:#fff;border:1px solid var(--p-line);border-radius:11px;padding:9px 11px;font-size:12px;margin-bottom:8px}
+  .scanline .ok{color:#1E7B3C;font-weight:700}
+  .spin{width:13px;height:13px;flex:none;border:2.5px solid var(--p-line);border-top-color:var(--p-brand2);border-radius:50%;animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* advance affordance */
+  .adv{position:relative}
+  .adv.pulse::after{content:"";position:absolute;inset:-7px;border:2.5px solid var(--amber);border-radius:inherit;animation:pulse 1.6s ease-out infinite;pointer-events:none}
+  @keyframes pulse{0%{opacity:.9;transform:scale(.97)}70%{opacity:0;transform:scale(1.06)}100%{opacity:0}}
+  @media (prefers-reduced-motion:reduce){.adv.pulse::after{animation:none;opacity:.7}.spin{animation:none}}
+
+  /* ---------- narration ---------- */
+  .notep{flex:0 1 430px;min-width:320px;max-width:470px;position:sticky;top:26px}
+  .notecard{background:var(--card);color:var(--card-ink);padding:26px 28px;border-radius:4px;box-shadow:0 16px 44px rgba(0,0,0,.4)}
+  .notecard .k{font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--accent-deep);text-transform:uppercase}
+  .notecard h3{font-family:var(--disp);font-weight:800;font-size:24px;line-height:1.05;margin:8px 0 14px;text-wrap:balance}
+  .notecard .fld{margin-bottom:13px}
+  .notecard .fld b{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#5E6E63;margin-bottom:4px}
+  .notecard .fld p{font-size:14px;line-height:1.55}
+  .navrow{display:flex;gap:10px;margin-top:18px;align-items:center}
+  .navrow button{flex:0 0 auto;background:var(--card-ink);color:var(--card);border:0;font-family:var(--mono);font-size:12.5px;letter-spacing:.06em;padding:10px 18px}
+  .navrow button:disabled{opacity:.35;cursor:default}
+  .navrow .cnt{font-family:var(--mono);font-size:12px;color:#5E6E63;flex:1;text-align:center}
+  .dots{display:flex;gap:4px;flex-wrap:wrap;margin-top:14px}
+  .dots button{width:14px;height:14px;border-radius:50%;border:1.5px solid #7E8E96;background:transparent;padding:0}
+  .dots button[aria-current="true"]{background:var(--accent-deep);border-color:var(--accent-deep)}
+  .hint{font-family:var(--mono);font-size:11px;color:var(--steel);margin-top:14px;line-height:1.7}
+
+  @media (max-width:900px){.stage{gap:26px}.notep{position:static;flex:1 1 100%;max-width:520px}}
+  @media (max-width:430px){.phone{transform:scale(.88);transform-origin:top center}}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <span class="brand">FIELD APP<em>.</em></span>
+  <span class="sub">Rural roads · implementing engineer · walkthrough mockup</span>
+  <span class="spacer"></span>
+  <a href="index.html">← Back to overview</a>
+  <a href="04-roads-oversight-walkthrough.html">Oversight walkthrough →</a>
+</div>
+
+<div class="stage">
+<div class="phone-wrap"><div class="phone"><div class="notch"></div><div class="holder">
+
+<!-- S1 HOME -->
+<section class="scene" data-id="home">
+  <div class="sb"><span>07:48</span><span class="r"><span class="cell">4G</span><span class="batt"></span></span></div>
+  <div class="body">
+    <div style="margin-bottom:10px">
+      <div class="h-title">Work packages</div>
+      <p class="h-sub">Rural roads programme · implementing engineer view</p>
+    </div>
+    <button class="card adv pulse" data-adv style="width:100%;text-align:left;cursor:pointer">
+      <div class="h3">T02 · Kanakpur–Semri Road · 4.80 km</div>
+      <div class="note">Shree Balaji Constructions Pvt Ltd · ₹3.2 crore · plan loaded from estimate</div>
+      <div class="bbar"><i style="width:72%"></i></div>
+      <div class="note">72% of items assessed</div>
+      <div class="chiprow"><span class="chip bad">5 discrepancy flags</span><span class="chip warn">12 open issues</span></div>
+    </button>
+    <div class="card">
+      <div class="h3">L014 · Bhairavpur approach road · 1.95 km</div>
+      <div class="note">Maa Sharda Infraprojects · ₹1.1 crore</div>
+      <div class="bbar"><i style="width:100%;background:#4E7D3A"></i></div>
+      <div class="chiprow"><span class="chip ok">Complete — discrepancies closed</span></div>
+    </div>
+    <div class="card">
+      <div class="h3">T05 · Semri–Ghatpur Road · 3.20 km</div>
+      <div class="note">Vindhya BuildTech Pvt Ltd · ₹2.1 crore</div>
+      <div class="bbar"><i style="width:0%"></i></div>
+      <div class="chiprow"><span class="chip mut">Estimate received · plan not confirmed</span></div>
+    </div>
+    <div class="note" style="text-align:center;padding:4px 14px">All names and quantities fictional</div>
+  </div>
+</section>
+
+<!-- S2 PLAN IMPORT -->
+<section class="scene" data-id="plan-import">
+  <div class="sb"><span>07:50</span><span class="r"><span class="cell">4G</span><span class="batt"></span></span></div>
+  <div class="ah"><button class="back">‹</button><div class="t">Load the project plan<small>T05 · Semri–Ghatpur Road</small></div><span class="step">NEW</span></div>
+  <div class="body">
+    <div class="card">
+      <div class="seclabel">Source documents</div>
+      <div class="kv"><span>SanctionedEstimate_T05.xlsx</span><b style="color:#1E7B3C">Imported ✓</b></div>
+      <div class="kv"><span>Drawings_T05.pdf</span><b style="color:#1E7B3C">Imported ✓</b></div>
+    </div>
+    <div class="card">
+      <div class="seclabel">Extracted — review before confirming</div>
+      <div class="kv"><span>Road length</span><b>3.20 km</b></div>
+      <div class="kv"><span>Carriageway width</span><b>3.75 m</b></div>
+      <div class="kv"><span>Design layers</span><b>GSB 200 mm · base 150 mm · surfacing</b></div>
+      <div class="kv"><span>Culverts (by chainage)</span><b>8</b></div>
+      <div class="kv"><span>Side drains</span><b>2.4 km</b></div>
+      <div class="kv"><span>Signage + km stones</span><b>16</b></div>
+    </div>
+    <div class="note" style="margin-bottom:8px">Every line links back to its source row in the estimate. Fix anything the AI misread before confirming.</div>
+    <button class="btn adv pulse" data-adv>Confirm expected works</button>
+  </div>
+</section>
+
+<!-- S3 OVERVIEW -->
+<section class="scene" data-id="overview">
+  <div class="sb"><span>08:02</span><span class="r"><span class="cell">4G</span><span class="batt"></span></span></div>
+  <div class="ah"><button class="back">‹</button><div class="t">T02 · Kanakpur–Semri<small>Shree Balaji Constructions · 72% assessed</small></div><span class="step">T02</span></div>
+  <div class="body">
+    <div class="seclabel">Planned vs cataloged</div>
+    <div class="card" style="padding:2px 12px">
+      <button class="row adv pulse" data-adv style="width:100%;background:none;border:none;border-top:none;text-align:left;cursor:pointer">
+        <div class="grow"><div class="ttl">Road segments (500 m)</div><div class="meta">6 of 10 assessed · next: CH 2+000–2+500</div></div>
+        <span class="chip mut">Assess next</span>
+      </button>
+      <div class="row"><div class="grow"><div class="ttl">Length trace</div><div class="meta">4.55 km surfaced on GPS trace · billed 4.80</div></div><span class="chip bad">250 m short</span></div>
+      <div class="row"><div class="grow"><div class="ttl">Culverts</div><div class="meta">11 of 12 · 1 not found · 1 claimed twice</div></div><span class="chip bad">1 open issue</span></div>
+      <div class="row"><div class="grow"><div class="ttl">Side drains</div><div class="meta">3.6 of 4.2 km walked</div></div><span class="chip bad">1 open issue</span></div>
+      <div class="row"><div class="grow"><div class="ttl">Protection works</div><div class="meta">2 of 2 assessed</div></div><span class="chip ok">Passed</span></div>
+      <div class="row"><div class="grow"><div class="ttl">Road furniture</div><div class="meta">14 of 22 signs verified · 6 not found</div></div><span class="chip warn">6 not found</span></div>
+      <div class="row"><div class="grow"><div class="ttl">Shoulders</div><div class="meta">6 of 10 segments checked</div></div><span class="chip warn">2 open issues</span></div>
+    </div>
+    <button class="btn sec">Package report</button>
+  </div>
+</section>
+
+<!-- S4 ASSESSMENT PLAN -->
+<section class="scene" data-id="plan-seg">
+  <div class="sb"><span>09:12</span><span class="r"><span class="cell">4G</span><span class="batt"></span></span></div>
+  <div class="ah"><button class="back">‹</button><div class="t">Assessment plan · CH 2+000–2+500<small>Segment 5 of 10 · T02</small></div><span class="step">5/10</span></div>
+  <div class="body">
+    <div class="card"><div class="big">4 photos and 3 measurements — about 25 minutes. The test pit is the shot that matters: it is matched against the billed layer thicknesses.</div></div>
+    <div class="seclabel">Photos</div>
+    <div class="card" style="padding:2px 12px">
+      <div class="row"><div class="grow"><div class="ttl">1 · Along the carriageway</div><div class="meta">From the 2+000 marker, looking ahead down the road</div></div></div>
+      <div class="row"><div class="grow"><div class="ttl">2 · Surface, close</div><div class="meta">Straight down at the wearing course, mid-segment</div></div></div>
+      <div class="row"><div class="grow"><div class="ttl">3 · Test pit at CH 2+260</div><div class="meta">Pit face with the ruler — layer boundaries must be readable</div></div></div>
+      <div class="row"><div class="grow"><div class="ttl">4 · Edge and shoulder</div><div class="meta">Pavement edge and shoulder in one frame</div></div></div>
+    </div>
+    <div class="seclabel">Measurements</div>
+    <div class="card" style="padding:2px 12px">
+      <div class="row"><div class="grow"><div class="ttl">Layer depths at the pit</div><div class="meta">Ruler, each boundary in mm</div></div></div>
+      <div class="row"><div class="grow"><div class="ttl">Carriageway width</div><div class="meta">Tape, at three points in the segment</div></div></div>
+      <div class="row"><div class="grow"><div class="ttl">Camber</div><div class="meta">Camber board and level at mid-segment</div></div></div>
+    </div>
+    <div class="note" style="margin-bottom:8px">The pit point is chosen by the app, is small, and is backfilled after — a destructive check used sparingly. Protocol illustrative.</div>
+    <button class="btn adv pulse" data-adv>Start</button>
+  </div>
+</section>
+
+<!-- S5 CAPTURE ALONG -->
+<section class="scene" data-id="cap-along">
+  <div class="vf">
+    <div class="vf-top"><div class="cnt">Shot 1 of 4</div><div class="ti">Along the carriageway</div><div class="no">From the 2+000 marker, whole width in frame, looking ahead</div></div>
+    <div class="gps">CH 2+000 · trace on ✓</div>
+    <div class="vf-scene"><svg viewBox="0 0 320 240" preserveAspectRatio="xMidYMid meet"><use href="#sc-rd-along"/></svg></div>
+    <div class="guide"><i></i><i></i><i></i><i></i></div>
+    <div class="vf-bot">
+      <div class="thumbs"></div>
+      <div class="shutrow"><button class="shutter adv pulse" data-adv aria-label="Take photo"></button></div>
+    </div>
+  </div>
+</section>
+
+<!-- S6 CAPTURE PIT -->
+<section class="scene" data-id="cap-pit">
+  <div class="vf">
+    <div class="vf-top"><div class="cnt">Shot 3 of 4 · The one that matters</div><div class="ti">Test pit at CH 2+260</div><div class="no">Fill the frame with the pit face — the ruler and every layer boundary must be readable</div></div>
+    <div class="gps">CH 2+260 · on alignment ✓</div>
+    <div class="vf-scene"><svg viewBox="0 0 320 240" preserveAspectRatio="xMidYMid meet"><use href="#sc-rd-pit"/></svg></div>
+    <div class="guide"><i></i><i></i><i></i><i></i></div>
+    <div class="vf-bot">
+      <div class="thumbs"><div class="thumb"><svg viewBox="0 0 320 240"><use href="#sc-rd-along"/></svg></div><div class="thumb"><svg viewBox="0 0 320 240"><use href="#sc-rd-surface"/></svg></div></div>
+      <div class="shutrow"><button class="shutter adv pulse" data-adv aria-label="Take photo"></button></div>
+    </div>
+  </div>
+</section>
+
+<!-- S7 MEASUREMENTS -->
+<section class="scene" data-id="chk-measure">
+  <div class="sb"><span>09:58</span><span class="r"><span class="cell">4G</span><span class="batt"></span></span></div>
+  <div class="ah"><button class="back">‹</button><div class="t">Measurements<small>CH 2+000–2+500 · T02</small></div><span class="step">mm</span></div>
+  <div class="body">
+    <div class="card">
+      <div class="big">Read the granular sub-base thickness off the ruler at the pit face.</div>
+      <div class="numwrap"><div class="val">110</div><span class="unit">mm</span></div>
+      <div class="note">Design: 200 mm. A measurement forces suspected problems to bind — a surfaced road can look finished over half the billed layers.</div>
+    </div>
+    <div class="card" style="padding:2px 12px">
+      <div class="kv"><span>Photos</span><b>4 / 4 ✓</b></div>
+      <div class="kv"><span>Carriageway width (3 points)</span><b>3.32 · 3.30 · 3.35 m</b></div>
+      <div class="kv"><span>Camber at mid-segment</span><b>1.2 %</b></div>
+    </div>
+    <button class="btn adv pulse" data-adv>Send for verification</button>
+    <button class="btn sec">I can't do this one</button>
+  </div>
+</section>
+
+<!-- S8 ANALYZING -->
+<section class="scene" data-id="analyzing">
+  <div class="sb"><span>10:01</span><span class="r"><span class="cell">3G</span><span class="batt"></span></span></div>
+  <div class="ah"><button class="back">‹</button><div class="t">Checking segment 5…<small>4 photos · 5 readings · 1.8 MB sent</small></div><span class="step">AI</span></div>
+  <div class="body">
+    <div style="display:flex;gap:6px;margin-bottom:10px">
+      <div class="thumb" style="border-color:var(--p-line)"><svg viewBox="0 0 320 240"><use href="#sc-rd-along"/></svg></div>
+      <div class="thumb" style="border-color:var(--p-line)"><svg viewBox="0 0 320 240"><use href="#sc-rd-surface"/></svg></div>
+      <div class="thumb" style="border-color:var(--p-line)"><svg viewBox="0 0 320 240"><use href="#sc-rd-pit"/></svg></div>
+      <div class="thumb" style="border-color:var(--p-line)"><svg viewBox="0 0 320 240"><use href="#sc-rd-edge"/></svg></div>
+    </div>
+    <div class="scanline"><span class="ok">✓</span> Pit read — boundaries found · GSB ≈ 110 mm against the ruler</div>
+    <div class="scanline"><span class="ok">✓</span> Location — CH 2+260, on the sanctioned alignment</div>
+    <div class="scanline"><span class="ok">✓</span> GPS trace updated — 4.55 km surfaced so far</div>
+    <div class="scanline"><span class="spin" aria-hidden="true"></span> Matching against estimate item 3.1 — GSB, 200 mm…</div>
+    <div class="scanline" style="color:var(--p-soft)"><span>•</span> Judging workmanship</div>
+    <button class="btn adv pulse" data-adv>See the result</button>
+  </div>
+</section>
+
+<!-- S9 VERDICT -->
+<section class="scene" data-id="verdict">
+  <div class="sb"><span>10:02</span><span class="r"><span class="cell">4G</span><span class="batt"></span></span></div>
+  <div class="ah"><button class="back">‹</button><div class="t">Result · CH 2+000–2+500<small>Segment 5 of 10 · T02</small></div><span class="step">!</span></div>
+  <div class="body">
+    <span class="verdict-chip" style="background:var(--bad-bg);color:var(--bad-ink)">DISCREPANCY + 2 DEFECTS</span>
+    <p class="big" style="margin:8px 2px 2px;font-weight:600">Sub-base is barely half the billed thickness.</p>
+    <p class="note" style="margin:0 2px 8px">The segment is surfaced and looks finished — but the pit shows 110 mm of granular sub-base where the estimate and running bill say 200.</p>
+    <div class="seclabel">Plan match</div>
+    <div class="card" style="padding:2px 12px">
+      <div class="kv"><span>Segment billed as complete</span><b>IPC #4 ✓</b></div>
+      <div class="kv"><span>Location vs alignment</span><b style="color:#1E7B3C">On alignment ✓</b></div>
+      <div class="kv"><span>GSB thickness vs estimate</span><b style="color:#9B1C12">110 mm — billed 200 ✗</b></div>
+      <div class="kv"><span>Carriageway width vs design</span><b style="color:#9B1C12">3.32 m — design 3.75 ✗</b></div>
+    </div>
+    <div class="seclabel">Findings — worst first</div>
+    <div class="find serious"><span class="chip bad">Serious</span><h4>Sub-base roughly half the billed depth</h4>
+      <div class="fl">What I see</div><p>The ruler across the pit face reads ≈110 mm of GSB above the subgrade. Estimate item 3.1 and IPC #4 bill 200 mm.</p>
+      <div class="fl">What it means</div><p>Paid-for material is not in the road — and the pavement will fail early under monsoon soaking and axle loads.</p>
+      <div class="fl">The fix</div><p>Refer to the contract supervisor: joint re-measurement, then rectification or recovery per the contract. Further pits scheduled at 0+750 and 3+400.</p></div>
+    <div class="find moderate"><span class="chip warn">Moderate</span><h4>Camber too flat — 1.2 %</h4>
+      <div class="fl">What I see</div><p>Camber board reads 1.2 % at mid-segment against a 2.5 % design (illustrative).</p>
+      <div class="fl">What it means</div><p>Water ponds on the surface instead of shedding — potholes follow within a season.</p>
+      <div class="fl">The fix</div><p>Correct the profile before the seal coat; re-measure on re-check.</p></div>
+    <div class="find minor"><span class="chip mut">Minor</span><h4>Edge break starting at CH 2+120</h4>
+      <div class="fl">The fix</div><p>Edge repair and shoulder support before it propagates inward.</p></div>
+    <div class="card"><div class="seclabel">Could not check</div><div class="note">Compaction density — needs a field density test by the lab team. Reported as unverified, not as passed.</div></div>
+    <button class="btn adv pulse" data-adv>Log findings</button>
+  </div>
+</section>
+
+<!-- S10 STRUCTURES / FIX LOOP -->
+<section class="scene" data-id="structures">
+  <div class="sb"><span>11:05</span><span class="r"><span class="cell">4G</span><span class="batt"></span></span></div>
+  <div class="ah"><button class="back">‹</button><div class="t">Structures &amp; drains<small>Culverts 11 of 12 · drains 3.6 of 4.2 km</small></div><span class="step">⚒</span></div>
+  <div class="body">
+    <div class="card" style="padding:2px 12px">
+      <div class="row"><div class="grow"><div class="ttl">C-04 · pipe culvert · CH 0+640</div><div class="meta">Wing wall re-built · re-checked 09 Dec</div></div><span class="chip ok">Fix confirmed</span></div>
+      <div class="row"><div class="grow"><div class="ttl">D-03 · drain outfall · CH 1+150</div><div class="meta">Outfall undermining the embankment · logged 28 Nov · contractor reports fixed</div>
+        <div style="display:flex;gap:7px;margin-top:7px"><button class="btn sec sm">Findings</button><button class="btn sm adv pulse" data-adv>Re-assess fix</button></div>
+      </div><span class="chip bad">Open issue</span></div>
+      <div class="row"><div class="grow"><div class="ttl">C-07 · slab culvert · CH 3+080</div><div class="meta">Headwall concrete honeycombed · logged 05 Dec</div></div><span class="chip warn">Open issue</span></div>
+      <div class="row"><div class="grow"><div class="ttl">C-09 · pipe culvert · CH 2+400</div><div class="meta">Visited 05 Dec — no structure at the billed chainage</div></div><span class="chip bad">Not found</span></div>
+      <div class="row"><div class="grow"><div class="ttl">C-11 · slab culvert · CH 4+780</div><div class="meta">Also in package T05's record — image and GPS match</div></div><span class="chip bad">Claimed twice</span></div>
+      <div class="row"><div class="grow"><div class="meta">… 7 more culverts passed · 0.6 km of drains pending</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- S11 REASSESS INTRO -->
+<section class="scene" data-id="reassess">
+  <div class="sb"><span>11:09</span><span class="r"><span class="cell">4G</span><span class="batt"></span></span></div>
+  <div class="ah"><button class="back">‹</button><div class="t">Confirm a fix<small>D-03 · drain outfall · CH 1+150</small></div><span class="step">RE</span></div>
+  <div class="body">
+    <div class="card">
+      <div class="seclabel">The finding as recorded · 28 Nov</div>
+      <div class="h3">Outfall undermining the embankment</div>
+      <div class="note" style="margin-top:4px">"The drain discharges straight onto the embankment face; rill erosion is cutting under the pavement edge at CH 1+150."</div>
+    </div>
+    <div class="card"><div class="big">The contractor reports this fixed. Take one photo of where the issue was — the AI judges only this finding, against what was recorded.</div></div>
+    <button class="btn adv pulse" data-adv>Take the photo</button>
+  </div>
+</section>
+
+<!-- S12 RECHECK PHOTO -->
+<section class="scene" data-id="cap-drain">
+  <div class="vf">
+    <div class="vf-top"><div class="cnt">Re-check · 1 photo</div><div class="ti">Where the issue was</div><div class="no">Outfall, apron and the embankment face in one frame</div></div>
+    <div class="gps">CH 1+150 · on alignment ✓</div>
+    <div class="vf-scene"><svg viewBox="0 0 320 240" preserveAspectRatio="xMidYMid meet"><use href="#sc-drain-fixed"/></svg></div>
+    <div class="guide"><i></i><i></i><i></i><i></i></div>
+    <div class="vf-bot"><div class="shutrow"><button class="shutter adv pulse" data-adv aria-label="Take photo"></button></div></div>
+  </div>
+</section>
+
+<!-- S13 RESOLVED -->
+<section class="scene" data-id="resolved">
+  <div class="sb"><span>11:12</span><span class="r"><span class="cell">4G</span><span class="batt"></span></span></div>
+  <div class="ah"><button class="back">‹</button><div class="t">Re-check result<small>D-03 · outfall at CH 1+150</small></div><span class="step">✓</span></div>
+  <div class="body">
+    <span class="verdict-chip" style="background:var(--ok-bg);color:var(--ok-ink)">RESOLVED</span>
+    <div class="card" style="margin-top:10px">
+      <div class="seclabel">What I see now</div>
+      <p class="big">The outfall now lands on a stone-pitched apron carried to the toe of the slope, the eroded face is backfilled and compacted, and the pavement edge is supported. This matches the fix that was requested.</p>
+      <div class="note" style="margin-top:9px">C-07's honeycombed headwall is a separate finding — it was not part of this re-check.</div>
+    </div>
+    <div class="card" style="padding:2px 12px">
+      <div class="kv"><span>Before · 28 Nov</span><b>photo kept</b></div>
+      <div class="kv"><span>After · today</span><b>photo kept</b></div>
+    </div>
+    <button class="btn adv pulse" data-adv>Mark fix confirmed</button>
+  </div>
+</section>
+
+<!-- S14 CLAIMED TWICE -->
+<section class="scene" data-id="twice">
+  <div class="sb"><span>12:30</span><span class="r"><span class="cell">4G</span><span class="batt"></span></span></div>
+  <div class="ah"><button class="back">‹</button><div class="t">Culverts<small>11 of 12 recorded · matched by image and GPS</small></div><span class="step">⚠</span></div>
+  <div class="body">
+    <div class="card" style="border-color:#E4B6B0;background:#FDF4F3">
+      <span class="chip bad">Claimed twice across packages</span>
+      <div class="h3" style="margin-top:7px">C-11 appears in two packages' records</div>
+      <div class="note" style="margin-top:4px">The slab culvert at CH 4+780 — the boundary with package T05 — was photographed here today, and the same structure appears in T05's record from 02 Nov. Image and GPS match. One culvert cannot be billed on two packages.</div>
+    </div>
+    <div class="card" style="padding:2px 12px">
+      <div class="row"><div class="grow"><div class="ttl">C-02 · pipe culvert · CH 0+310</div><div class="meta">Dimensions match drawing ✓ · waterway clear</div></div><span class="chip ok">Verified</span></div>
+      <div class="row"><div class="grow"><div class="ttl">C-05 · pipe culvert · CH 1+720</div><div class="meta">Dimensions match drawing ✓ · waterway clear</div></div><span class="chip ok">Verified</span></div>
+      <div class="row"><div class="grow"><div class="meta">… 7 more verified · C-09 not found at its billed chainage</div></div></div>
+    </div>
+    <button class="btn adv pulse" data-adv>Continue</button>
+  </div>
+</section>
+
+<!-- S15 REPORT -->
+<section class="scene" data-id="report">
+  <div class="sb"><span>17:55</span><span class="r"><span class="cell">4G</span><span class="batt"></span></span></div>
+  <div class="ah"><button class="back">‹</button><div class="t">Package report<small>T02 · Kanakpur–Semri · generated 21 Dec</small></div><span class="step">∑</span></div>
+  <div class="body">
+    <div class="seclabel">Verification coverage</div>
+    <div class="card" style="padding:2px 12px">
+      <div class="kv"><span>Segments assessed</span><b>7 of 10</b></div>
+      <div class="kv"><span>Surfaced length on GPS trace</span><b style="color:#9B1C12">4.55 of 4.80 km billed</b></div>
+      <div class="kv"><span>Structures, drains, furniture</span><b>in progress — see lines below</b></div>
+    </div>
+    <div class="seclabel">Discrepancies — bill vs ground</div>
+    <div class="card" style="padding:2px 12px">
+      <div class="kv"><span>Layer thickness short</span><b style="color:#9B1C12">1 segment confirmed · 2 pits scheduled</b></div>
+      <div class="kv"><span>Carriageway width short</span><b style="color:#9B1C12">3.32 m vs 3.75 design</b></div>
+      <div class="kv"><span>Length short</span><b style="color:#9B1C12">250 m</b></div>
+      <div class="kv"><span>Structures</span><b style="color:#9B1C12">1 not found · 1 claimed twice</b></div>
+      <div class="kv"><span>Signage not found</span><b style="color:#9B1C12">6 of 22</b></div>
+    </div>
+    <div class="seclabel">Quality</div>
+    <div class="card" style="padding:2px 12px">
+      <div class="kv"><span>Findings to date</span><b>16</b></div>
+      <div class="kv"><span>By severity</span><b>2 serious · 8 moderate · 6 minor</b></div>
+      <div class="kv"><span>Fix confirmed by re-check</span><b>4</b></div>
+      <div class="kv"><span>Open</span><b>12</b></div>
+    </div>
+    <button class="btn adv pulse" data-adv>Share with programme office</button>
+  </div>
+</section>
+
+<!-- S16 END -->
+<section class="scene" data-id="end">
+  <div class="sb"><span>17:56</span><span class="r"><span class="cell">4G</span><span class="batt"></span></span></div>
+  <div class="body" style="display:flex;flex-direction:column;justify-content:center;text-align:center;gap:14px">
+    <div class="h-title" style="font-size:27px">That's the field loop<span style="color:#9B1C12">.</span></div>
+    <p class="h-sub" style="max-width:270px;margin:0 auto">Load the sanctioned estimate → assess every segment and structure → measure what photos can't prove → match against the bill → re-check fixes → roll it up.</p>
+    <p class="h-sub" style="max-width:270px;margin:0 auto;font-weight:600;color:var(--p-brand)">Everything logged here lands on the programme-oversight desk — that's the second walkthrough.</p>
+    <a class="btn" href="04-roads-oversight-walkthrough.html" style="text-decoration:none;max-width:260px;margin:6px auto 0">Open the oversight walkthrough →</a>
+    <button class="btn sec adv pulse" data-adv style="max-width:260px;margin:0 auto">Restart ↺</button>
+  </div>
+</section>
+
+</div></div></div>
+
+<!-- narration -->
+<aside class="notep" aria-live="polite">
+  <div class="notecard">
+    <div class="k" id="n-k">SCENE 1</div>
+    <h3 id="n-title">—</h3>
+    <div class="fld"><b>What's happening</b><p id="n-what">—</p></div>
+    <div class="fld"><b>Why it's designed this way</b><p id="n-why">—</p></div>
+    <div class="fld"><b>Behind the screen</b><p id="n-agent">—</p></div>
+    <div class="navrow">
+      <button id="prev">← BACK</button>
+      <span class="cnt" id="n-count">1 / 16</span>
+      <button id="next">NEXT →</button>
+    </div>
+    <div class="dots" id="dots" role="tablist" aria-label="Scenes"></div>
+  </div>
+  <p class="hint">Tap the glowing element on the phone to act as the implementing engineer — or use NEXT / arrow keys. All graphics are schematic stand-ins for field photos; all data is fictional.</p>
+</aside>
+</div>
+
+<svg width="0" height="0" style="position:absolute">
+<defs>
+<symbol id="sc-rd-along" viewBox="0 0 320 240">
+  <rect width="320" height="240" fill="#31404B"/>
+  <rect y="150" width="320" height="90" fill="#273038"/>
+  <polygon points="40,240 280,240 186,118 150,118" fill="#3A444E"/>
+  <line x1="40" y1="240" x2="150" y2="118" stroke="#8FA3B0" stroke-width="2"/>
+  <line x1="280" y1="240" x2="186" y2="118" stroke="#8FA3B0" stroke-width="2"/>
+  <polygon points="8,240 40,240 150,118 140,118" fill="#4A4238"/>
+  <polygon points="280,240 312,240 196,118 186,118" fill="#4A4238"/>
+  <line x1="0" y1="120" x2="320" y2="118" stroke="#55646E" stroke-width="2"/>
+  <rect x="288" y="196" width="12" height="20" fill="#A9BAC4"/><rect x="286" y="192" width="16" height="6" fill="#C9D6DE"/>
+  <circle cx="60" cy="98" r="14" fill="#2E3B45"/><rect x="57" y="108" width="6" height="26" fill="#2E3B45"/>
+  <circle cx="252" cy="88" r="17" fill="#2E3B45"/><rect x="249" y="100" width="6" height="30" fill="#2E3B45"/>
+</symbol>
+<symbol id="sc-rd-surface" viewBox="0 0 320 240">
+  <rect width="320" height="240" fill="#39424B"/>
+  <g fill="#434E58"><circle cx="40" cy="50" r="3"/><circle cx="92" cy="28" r="2.5"/><circle cx="150" cy="64" r="3.5"/><circle cx="210" cy="40" r="2.5"/><circle cx="268" cy="70" r="3"/><circle cx="60" cy="120" r="3"/><circle cx="128" cy="140" r="2.5"/><circle cx="196" cy="118" r="3.5"/><circle cx="262" cy="150" r="2.5"/><circle cx="36" cy="190" r="3"/><circle cx="110" cy="206" r="3"/><circle cx="182" cy="192" r="2.5"/><circle cx="248" cy="212" r="3.5"/></g>
+  <polyline points="30,210 70,180 96,186 140,150 158,156 198,118" fill="none" stroke="#232B32" stroke-width="3" stroke-linecap="round"/>
+  <polyline points="96,186 112,200" fill="none" stroke="#232B32" stroke-width="2.4"/>
+  <ellipse cx="236" cy="78" rx="26" ry="16" fill="#2E3740"/>
+  <g fill="#55646E"><circle cx="228" cy="74" r="2.5"/><circle cx="242" cy="82" r="2.5"/><circle cx="236" cy="70" r="2"/></g>
+</symbol>
+<symbol id="sc-rd-pit" viewBox="0 0 320 240">
+  <rect width="320" height="240" fill="#273038"/>
+  <rect x="24" y="14" width="272" height="16" fill="#39424B"/>
+  <rect x="24" y="30" width="272" height="34" fill="#5C5244"/>
+  <rect x="24" y="64" width="272" height="36" fill="#8A7B63"/>
+  <rect x="24" y="100" width="272" height="104" fill="#4A4238"/>
+  <line x1="24" y1="30" x2="296" y2="30" stroke="#C9D6DE" stroke-width="1.6"/>
+  <line x1="24" y1="64" x2="296" y2="64" stroke="#C9D6DE" stroke-width="1.6" stroke-dasharray="7 4"/>
+  <line x1="24" y1="100" x2="296" y2="100" stroke="#E8B6A8" stroke-width="2" stroke-dasharray="7 4"/>
+  <rect x="150" y="8" width="18" height="202" rx="2" fill="#E9EEF1" stroke="#9AA8B2"/>
+  <g stroke="#39424B" stroke-width="1.6">
+    <line x1="150" y1="30" x2="168" y2="30"/><line x1="150" y1="52" x2="160" y2="52"/><line x1="150" y1="75" x2="160" y2="75"/><line x1="150" y1="100" x2="168" y2="100"/><line x1="150" y1="125" x2="160" y2="125"/><line x1="150" y1="150" x2="160" y2="150"/><line x1="150" y1="175" x2="168" y2="175"/><line x1="150" y1="200" x2="160" y2="200"/>
+  </g>
+  <text x="174" y="35" font-family="Arial" font-size="10" fill="#E9EEF1">0</text>
+  <text x="174" y="104" font-family="Arial" font-size="10" fill="#E9EEF1">110</text>
+  <text x="174" y="179" font-family="Arial" font-size="10" fill="#E9EEF1">200</text>
+  <text x="34" y="26" font-family="Arial" font-size="9" fill="#C9D6DE">SURFACING</text>
+  <text x="34" y="50" font-family="Arial" font-size="9" fill="#E9EEF1">BASE</text>
+  <text x="34" y="86" font-family="Arial" font-size="9" fill="#39424B">GSB</text>
+  <text x="34" y="120" font-family="Arial" font-size="9" fill="#C9B9A0">SUBGRADE</text>
+</symbol>
+<symbol id="sc-rd-edge" viewBox="0 0 320 240">
+  <rect width="320" height="240" fill="#31404B"/>
+  <polygon points="0,0 170,0 150,240 0,240" fill="#3A444E"/>
+  <polyline points="170,0 162,56 168,88 156,130 162,178 150,240" fill="none" stroke="#232B32" stroke-width="4"/>
+  <polygon points="170,0 320,0 320,240 150,240" fill="#4A4238"/>
+  <path d="M200 60 q-8 30 4 60 q8 26 -2 60" fill="none" stroke="#3A332B" stroke-width="7"/>
+  <g fill="#3A332B"><circle cx="236" cy="120" r="4"/><circle cx="258" cy="160" r="5"/><circle cx="224" cy="190" r="4"/></g>
+</symbol>
+<symbol id="sc-drain-fixed" viewBox="0 0 320 240">
+  <rect width="320" height="240" fill="#31404B"/>
+  <polygon points="0,40 320,80 320,240 0,240" fill="#4A4238"/>
+  <polygon points="0,40 320,80 320,96 0,56" fill="#3A444E"/>
+  <path d="M20 60 L120 128" stroke="#2E3B45" stroke-width="14" stroke-linecap="round"/>
+  <path d="M20 60 L120 128" stroke="#55646E" stroke-width="8" stroke-linecap="round"/>
+  <g stroke="#9AA8B2" stroke-width="1.4" fill="#6E7F8A">
+    <polygon points="112,128 134,122 146,138 126,148"/>
+    <polygon points="134,146 158,138 172,154 150,164"/>
+    <polygon points="156,162 182,154 196,172 172,182"/>
+    <polygon points="124,152 146,148 158,166 136,174"/>
+    <polygon points="148,172 174,166 186,184 162,192"/>
+    <polygon points="178,180 204,174 216,192 192,200"/>
+  </g>
+  <line x1="214" y1="196" x2="300" y2="212" stroke="#273038" stroke-width="5"/>
+  <line x1="60" y1="150" x2="60" y2="226" stroke="#56D179" stroke-width="1.6" stroke-dasharray="6 5"/>
+  <text x="46" y="146" font-family="Arial" font-size="9" fill="#9FD08A">FACE REPAIRED</text>
+</symbol>
+</defs>
+</svg>
+
+<script>
+const NOTES={
+ home:{t:"One list: what was paid for",
+  w:"The implementing agency's field engineer opens the app. Each project is a work package — one road, one contract — with progress, open issues and discrepancy flags visible from the first screen. They tap the package in progress.",
+  y:"The unit of work is the package the contractor bills against. Flags sit on the home screen because a discrepancy buried three taps deep is a discrepancy ignored.",
+  a:"Each package was seeded from its sanctioned estimate and drawings — the claim the ground will be checked against."},
+ "plan-import":{t:"The plan comes first",
+  w:"A newly sanctioned road's documents just arrived. The AI has read the estimate and drawings and turned them into a checkable list of expected works — length, design cross-section, a culvert schedule by chainage. The engineer reviews and confirms.",
+  y:"Verification means comparing the ground to a claim, so the claim must be structured before anyone walks the road. Every extracted line links to its source row — the engineer corrects misreads, the AI doesn't get the last word.",
+  a:"Document extraction from Excel and PDF. An assumption to check: what the plan documents are in a given programme — the sanctioned estimate, the detailed project report, or the running bills themselves."},
+ overview:{t:"Planned vs found, always on screen",
+  w:"The working view for the package: for every component type, what the estimate says against what's been cataloged — with 'not found', 'claimed twice' and a GPS length trace called out. Segment 5 is next; they tap it.",
+  y:"The gap between the two columns is the product. Coverage is exhaustive — every segment and structure goes through assessment — which is what lets continuous verification stand in for sampled audits.",
+  a:"The length trace accumulates passively as the engineer drives the road with the app open — billed length versus surfaced length comes free. Built to work offline and sync later."},
+ "plan-seg":{t:"A plan for 500 metres of evidence",
+  w:"Before the camera opens, the app lays out what it needs on this segment: four photos and three measurements — and why the test pit matters most. The pit point is chosen by the app, not the engineer.",
+  y:"Thickness is where road money leaks, and it's invisible from the surface. The app choosing the pit location matters: a point the contractor can't predict is a point that can't be dressed up in advance.",
+  a:"The plan comes from the component type, the estimate's design cross-section and a checklist. Whether the implementer's own engineer digs pits — versus measuring at exposed edges or where cores are already taken — is a protocol question to settle with the agency; checklists are illustrative."},
+ "cap-along":{t:"Guided capture, shot by shot",
+  w:"One shot at a time: a framing guide, a one-line instruction, the chainage and GPS trace shown in the corner.",
+  y:"Free-form photo dumps are why naive photo-to-verdict tools fail. Every shot has a purpose the model chose, and arrives consistently framed, located and timestamped.",
+  a:"Blur and darkness are rejected on-device before upload; each accepted shot is compressed to keep a full segment under a few MB."},
+ "cap-pit":{t:"The test pit is the money shot",
+  w:"Fill the frame with the pit face. The ruler and every layer boundary have to be readable.",
+  y:"One photo carries the leakage check that matters most: whether the billed layers are actually in the road. A surfaced road over half the billed sub-base looks identical to a sound one — until you cut it.",
+  a:"The model reads the layer boundaries against the ruler; thicknesses become structured fields matched to the estimate's design cross-section. The engineer never retypes them."},
+ "chk-measure":{t:"Measurements make problems bind",
+  w:"Photos done, now the numbers: 110 mm of sub-base off the ruler, width at three points, camber at mid-segment. Then send.",
+  y:"A photo can suggest a thin layer; a measurement pins it. Tape, camber board and ruler are already in the engineer's kit — the app just makes their readings part of the permanent record.",
+  a:"Readings enter as structured observations beside the photos. 'I can't do this one' is always available and is reported as skipped, never as passed."},
+ analyzing:{t:"Matched while it's still in front of you",
+  w:"Four photos and five readings go up. The progress lines are real steps, named: pit read, location checked, trace updated, estimate matched.",
+  y:"The verdict lands while the engineer is still on the road — so a discrepancy can be re-dug, re-measured or challenged on the spot, not discovered weeks later at a desk.",
+  a:"One model call returns a typed result: plan-match fields plus findings. The pit read is shown back so a misread can be corrected immediately."},
+ verdict:{t:"A discrepancy and two defects",
+  w:"The plan-match card separates what's right (billed, on alignment) from what isn't: 110 mm of sub-base against a billed 200, and a carriageway 43 cm narrower than design. Below, workmanship findings in a fixed grammar — what I see, what it means, the fix — worst first.",
+  y:"Short material is not the same problem as flat camber: one is money, the other is workmanship, and different people act on them. The 'could not check' line — compaction — is stated honestly; trust comes from admitting limits.",
+  a:"Severities and fixes are AI-judged from the photos and readings against the checklist; every finding cites its evidence. Thresholds shown are illustrative."},
+ structures:{t:"The fix loop",
+  w:"Structures and drains as they really are: passed, open, fix confirmed, not found, claimed twice — each 'not found' a logged GPS visit to the billed chainage. The contractor says the drain outfall is fixed; the engineer taps Re-assess.",
+  y:"The goal is a fixed road, not a gotcha report. Every defect carries a re-check path cheap enough to use the same week.",
+  a:"An open question to settle with users: whether the contractor sees this same list directly, or only hears through the engineer-in-charge."},
+ reassess:{t:"Re-checks quote the original finding",
+  w:"The app shows the finding exactly as recorded three weeks ago, then asks for one photo of where the issue was.",
+  y:"A re-check is deliberately narrow — resolved or not, against the record. That keeps it to minutes, which is what makes 'fix and confirm' routine instead of exceptional.",
+  a:"The AI judges only this finding. It can't quietly pass the rest of the drain — everything else stays exactly as it was."},
+ "cap-drain":{t:"One photo, one question",
+  w:"Outfall, apron, embankment face — one frame.",
+  y:"The before photo set the standard; the after photo answers it. Nothing else is asked for.",
+  a:"The before/after pair stays on the structure's record permanently — evidence for the roll-up, not just a status flip."},
+ resolved:{t:"Resolved — and it says why",
+  w:"Not just a green tick: what is seen now, point by point against what was recorded. The honeycombed headwall on C-07 stays open — it wasn't part of this re-check. The engineer confirms.",
+  y:"Closure is explicit and auditable. A fix that doesn't hold through the next monsoon can be reopened against the same photo pair.",
+  a:"Confirming decrements open-issue counts everywhere — package overview, home screen, package report — from one underlying record."},
+ twice:{t:"Structures don't lie twice",
+  w:"While recording culverts, the app flags C-11 at the package boundary: photographed here today, but the same structure — same image features, same coordinates — already sits in the neighbouring package's record from November.",
+  y:"Billing one asset on two contracts is invisible package by package — each record looks perfect alone. Roads have no serial numbers, so image-and-location matching does what serial deduplication does elsewhere, and only exhaustive capture makes it complete.",
+  a:"Every structure is checked against all prior records across the programme at submission. The flag goes to oversight with both evidence bundles attached."},
+ report:{t:"The roll-up the programme sees",
+  w:"End of the day: coverage, bill-vs-ground discrepancies and quality for the package, in the same numbers the oversight desk will see. One tap shares it.",
+  y:"The engineer sees exactly what the office sees — no parallel truth. Discrepancies are framed as facts about the ground, not accusations.",
+  a:"This feeds the oversight dashboard directly — that's the second walkthrough."},
+ end:{t:"The field loop, complete",
+  w:"Load the estimate, assess every segment and structure, measure what photos can't prove, match against the bill, re-check fixes, roll it up.",
+  y:"When every piece goes through this loop, verification stops being an occasional inspection and becomes a property of the programme.",
+  a:"Next: what the programme side does with it — mismatches, flags and quality, with evidence attached."}
+};
+
+const strip=document.querySelector('.holder');
+const scenes=[...strip.querySelectorAll('.scene')];
+let idx=0;
+const $=id=>document.getElementById(id);
+function render(){
+  scenes.forEach(s=>s.classList.remove('active'));
+  const cur=scenes[idx];cur.classList.add('active');
+  const n=NOTES[cur.dataset.id]||{};
+  $('n-k').textContent=`SCENE ${idx+1}`;
+  $('n-title').textContent=n.t||'';
+  $('n-what').textContent=n.w||'';
+  $('n-why').textContent=n.y||'';
+  $('n-agent').textContent=n.a||'';
+  $('n-count').textContent=`${idx+1} / ${scenes.length}`;
+  $('prev').disabled=idx===0;
+  $('next').textContent=idx===scenes.length-1?'RESTART ↺':'NEXT →';
+  const dots=$('dots');dots.innerHTML='';
+  scenes.forEach((s,i)=>{const b=document.createElement('button');
+    b.title=(NOTES[s.dataset.id]||{}).t||s.dataset.id;
+    b.setAttribute('aria-current',i===idx?'true':'false');
+    b.setAttribute('aria-label',`Scene ${i+1}: ${b.title}`);
+    b.onclick=()=>{idx=i;render()};dots.appendChild(b);});
+}
+function step(d){idx=(idx+d+scenes.length)%scenes.length;render();}
+$('prev').onclick=()=>step(-1);
+$('next').onclick=()=>step(1);
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1);});
+strip.addEventListener('click',e=>{if(e.target.closest('[data-adv]'))step(1);});
+render();
+</script>
+</body>
+</html>
