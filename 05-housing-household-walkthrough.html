@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Household App Walkthrough — Rural Housing Concept</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+  :root{
+    /* stage */
+    --stage:#0D151C; --stage-2:#17242E; --card:#F4F1E6; --card-ink:#1B2730;
+    --accent:#3F9A7C; --accent-deep:#14574B; --amber:#E0A429; --steel:#8FA3B0;
+    --mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+    --sans:'IBM Plex Sans',system-ui,'Segoe UI',Roboto,sans-serif;
+    --disp:'Bricolage Grotesque','Arial Narrow',sans-serif;
+    /* phone ui */
+    --p-bg:#EEF2F5; --p-ink:#16212B; --p-soft:#5A6B77; --p-line:#D5DDE3;
+    --p-brand:#1B5A49; --p-brand2:#2E8A72; --p-wash:#E7EEF3;
+    --ok-bg:#D6E8CE; --ok-ink:#1F3D14; --warn-bg:#F7E3B8; --warn-ink:#4A3305;
+    --bad-bg:#F6D6D2; --bad-ink:#5B1410; --mut-bg:#E2E8ED; --mut-ink:#3C4A55;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--stage);background-image:radial-gradient(1200px 600px at 70% -10%,var(--stage-2),var(--stage));color:#DCE5EC;font-family:var(--sans);min-height:100vh}
+  button{font-family:inherit;cursor:pointer}
+  :focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+
+  .bar{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:16px 26px;border-bottom:1px solid #243543}
+  .brand{font-family:var(--disp);font-weight:800;font-size:20px;color:#F4F1E6}
+  .brand em{font-style:normal;color:var(--accent)}
+  .bar .sub{font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--steel);text-transform:uppercase}
+  .bar .spacer{flex:1}
+  .bar a{color:var(--steel);font-family:var(--mono);font-size:12px}
+
+  .stage{display:flex;gap:44px;justify-content:center;align-items:flex-start;padding:34px 24px 60px;flex-wrap:wrap}
+
+  /* ---------- phone ---------- */
+  .phone-wrap{flex:0 0 auto}
+  .phone{width:372px;height:772px;background:#0B0B0C;border-radius:38px;padding:10px;box-shadow:0 22px 70px rgba(0,0,0,.55),0 0 0 1px #243543;position:relative}
+  .holder{width:100%;height:100%;border-radius:29px;overflow:hidden;background:var(--p-bg);position:relative}
+  .notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:120px;height:24px;background:#0B0B0C;border-radius:0 0 14px 14px;z-index:60}
+  .scene{position:absolute;inset:0;display:none;flex-direction:column;background:var(--p-bg);color:var(--p-ink)}
+  .scene.active{display:flex}
+
+  .sb{height:38px;flex:0 0 38px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 22px 4px;font-size:11.5px;font-weight:600;color:var(--p-ink)}
+  .sb .r{display:flex;gap:6px;align-items:center;font-weight:500}
+  .sb .cell{font-size:10px}
+  .batt{width:20px;height:10px;border:1.5px solid var(--p-ink);border-radius:2.5px;position:relative}
+  .batt::after{content:"";position:absolute;inset:1.5px;right:30%;background:var(--p-ink)}
+
+  .ah{display:flex;align-items:center;gap:10px;padding:8px 14px 10px;border-bottom:1px solid var(--p-line)}
+  .ah .back{width:30px;height:30px;flex:none;border:1.5px solid var(--p-line);border-radius:8px;background:#fff;font-size:14px;color:var(--p-soft)}
+  .ah .t{font-weight:700;font-size:15px;flex:1;line-height:1.15}
+  .ah .t small{display:block;font-weight:500;font-size:10.5px;color:var(--p-soft)}
+  .ah .step{font-family:var(--mono);font-size:10.5px;color:var(--p-soft);white-space:nowrap}
+
+  .body{flex:1;overflow:hidden auto;padding:12px 14px 16px}
+
+  .h-title{font-family:var(--disp);font-weight:800;font-size:24px;line-height:1.05;color:var(--p-brand)}
+  .h-sub{font-size:12.5px;color:var(--p-soft);line-height:1.45}
+  .card{background:#fff;border:1px solid var(--p-line);border-radius:14px;padding:12px;margin-bottom:10px}
+  .seclabel{font-size:10.5px;letter-spacing:.09em;color:var(--p-soft);font-weight:800;text-transform:uppercase;margin:10px 2px 7px}
+  .card .seclabel{margin:0 0 7px}
+  .h3{font-size:15px;font-weight:700;line-height:1.25}
+  .note{font-size:12px;color:var(--p-soft);line-height:1.45}
+  .big{font-size:13.5px;line-height:1.5}
+  .chip{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
+  .chip.ok{background:var(--ok-bg);color:var(--ok-ink)} .chip.warn{background:var(--warn-bg);color:var(--warn-ink)}
+  .chip.bad{background:var(--bad-bg);color:var(--bad-ink)} .chip.mut{background:var(--mut-bg);color:var(--mut-ink)}
+  .chiprow{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+  .btn{display:block;width:100%;padding:13px;border-radius:13px;background:var(--p-brand);color:#fff;font-size:14.5px;font-weight:700;text-align:center;border:none;margin-top:4px}
+  .btn.sec{background:var(--mut-bg);color:var(--p-brand)}
+  .btn.sm{padding:8px 11px;font-size:12px;width:auto;display:inline-block;border-radius:9px;margin:0}
+  .bbar{height:7px;border-radius:99px;background:var(--mut-bg);overflow:hidden;margin:7px 0 5px}
+  .bbar i{display:block;height:100%;background:var(--p-brand2)}
+  .row{display:flex;align-items:center;gap:9px;padding:10px 2px;border-top:1px solid var(--p-line)}
+  .row:first-child{border-top:none}
+  .row .grow{flex:1;min-width:0}
+  .row .ttl{font-size:13.5px;font-weight:650}
+  .row .meta{font-size:11.5px;color:var(--p-soft);margin-top:1px;line-height:1.35}
+  .kv{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;padding:7px 0;border-bottom:1px dashed var(--p-line)}
+  .kv:last-child{border-bottom:none}
+  .kv b{font-weight:700;text-align:right}
+  .find{border:1px solid var(--p-line);border-left:5px solid var(--mut-ink);border-radius:12px;background:#fff;padding:11px;margin-bottom:9px}
+  .find.serious{border-left-color:#B3261E} .find.moderate{border-left-color:#C98D00} .find.minor{border-left-color:#7C8B96}
+  .find h4{font-size:14px;font-weight:750;margin:5px 0 2px}
+  .find .fl{font-size:10px;letter-spacing:.07em;font-weight:800;text-transform:uppercase;color:var(--p-soft);margin-top:7px}
+  .find p{font-size:12px;line-height:1.45;margin-top:2px}
+  .verdict-chip{display:inline-block;padding:6px 12px;border-radius:9px;font-weight:800;letter-spacing:.07em;font-size:11.5px}
+  .numwrap{display:flex;align-items:center;gap:10px;margin:10px 0 4px}
+  .numwrap .val{flex:0 0 110px;padding:12px;font-size:22px;font-weight:700;border:1.5px solid var(--p-brand2);border-radius:13px;background:#fff;text-align:center}
+  .numwrap .unit{font-size:19px;font-weight:700;color:var(--p-soft)}
+
+  /* camera */
+  .vf{flex:1;position:relative;background:#232E36;display:flex;flex-direction:column;overflow:hidden}
+  .vf-top{position:absolute;top:0;left:0;right:0;padding:14px 16px;background:linear-gradient(rgba(8,13,18,.88),rgba(8,13,18,0));color:#fff;z-index:5}
+  .vf-top .cnt{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+  .vf-top .ti{font-size:16px;font-weight:750;margin-top:2px}
+  .vf-top .no{font-size:12px;opacity:.85;margin-top:2px;line-height:1.35}
+  .vf-scene{flex:1;display:flex;align-items:center;justify-content:center}
+  .vf-scene svg{width:100%;height:100%}
+  .guide{position:absolute;inset:86px 22px 130px;z-index:4;pointer-events:none}
+  .guide i{position:absolute;width:24px;height:24px;border:3px solid rgba(255,255,255,.8)}
+  .guide i:nth-child(1){top:0;left:0;border-right:0;border-bottom:0}
+  .guide i:nth-child(2){top:0;right:0;border-left:0;border-bottom:0}
+  .guide i:nth-child(3){bottom:0;left:0;border-right:0;border-top:0}
+  .guide i:nth-child(4){bottom:0;right:0;border-left:0;border-top:0}
+  .vf-bot{position:absolute;left:0;right:0;bottom:0;padding:12px 16px 18px;background:linear-gradient(rgba(8,13,18,0),rgba(8,13,18,.85));z-index:5}
+  .thumbs{display:flex;gap:7px;margin-bottom:11px;min-height:40px}
+  .thumb{width:40px;height:40px;border-radius:8px;background:#36434D;border:2px solid rgba(255,255,255,.7);overflow:hidden}
+  .thumb svg{width:100%;height:100%}
+  .shutrow{display:flex;align-items:center;justify-content:center;gap:40px}
+  .shutter{width:62px;height:62px;border-radius:50%;background:#fff;border:5px solid rgba(255,255,255,.4);background-clip:padding-box}
+  .gps{position:absolute;right:14px;top:92px;z-index:5;font-family:var(--mono);font-size:9.5px;color:#CFE3D2;background:rgba(0,0,0,.45);padding:3px 7px;border-radius:7px}
+
+  .scanline{display:flex;align-items:center;gap:9px;background:#fff;border:1px solid var(--p-line);border-radius:11px;padding:9px 11px;font-size:12px;margin-bottom:8px}
+  .scanline .ok{color:#1E7B3C;font-weight:700}
+  .spin{width:13px;height:13px;flex:none;border:2.5px solid var(--p-line);border-top-color:var(--p-brand2);border-radius:50%;animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* advance affordance */
+  .adv{position:relative}
+  .adv.pulse::after{content:"";position:absolute;inset:-7px;border:2.5px solid var(--amber);border-radius:inherit;animation:pulse 1.6s ease-out infinite;pointer-events:none}
+  @keyframes pulse{0%{opacity:.9;transform:scale(.97)}70%{opacity:0;transform:scale(1.06)}100%{opacity:0}}
+  @media (prefers-reduced-motion:reduce){.adv.pulse::after{animation:none;opacity:.7}.spin{animation:none}}
+
+  /* ---------- narration ---------- */
+  .notep{flex:0 1 430px;min-width:320px;max-width:470px;position:sticky;top:26px}
+  .notecard{background:var(--card);color:var(--card-ink);padding:26px 28px;border-radius:4px;box-shadow:0 16px 44px rgba(0,0,0,.4)}
+  .notecard .k{font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--accent-deep);text-transform:uppercase}
+  .notecard h3{font-family:var(--disp);font-weight:800;font-size:24px;line-height:1.05;margin:8px 0 14px;text-wrap:balance}
+  .notecard .fld{margin-bottom:13px}
+  .notecard .fld b{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#5E6E63;margin-bottom:4px}
+  .notecard .fld p{font-size:14px;line-height:1.55}
+  .navrow{display:flex;gap:10px;margin-top:18px;align-items:center}
+  .navrow button{flex:0 0 auto;background:var(--card-ink);color:var(--card);border:0;font-family:var(--mono);font-size:12.5px;letter-spacing:.06em;padding:10px 18px}
+  .navrow button:disabled{opacity:.35;cursor:default}
+  .navrow .cnt{font-family:var(--mono);font-size:12px;color:#5E6E63;flex:1;text-align:center}
+  .dots{display:flex;gap:4px;flex-wrap:wrap;margin-top:14px}
+  .dots button{width:14px;height:14px;border-radius:50%;border:1.5px solid #7E8E96;background:transparent;padding:0}
+  .dots button[aria-current="true"]{background:var(--accent-deep);border-color:var(--accent-deep)}
+  .hint{font-family:var(--mono);font-size:11px;color:var(--steel);margin-top:14px;line-height:1.7}
+
+  @media (max-width:900px){.stage{gap:26px}.notep{position:static;flex:1 1 100%;max-width:520px}}
+  @media (max-width:430px){.phone{transform:scale(.88);transform-origin:top center}}
+
+  .notecard .fld.vs{border-left:3px solid var(--amber);background:#EFE9D6;padding:9px 11px;margin-left:-11px}
+  .seclabel+.row{border-top:none}
+  .steps{display:flex;justify-content:space-between;gap:4px}
+  .st{flex:1;text-align:center;font-size:10.5px;color:var(--p-soft);font-weight:600}
+  .st i{display:flex;align-items:center;justify-content:center;width:26px;height:26px;margin:0 auto 4px;border-radius:50%;background:var(--mut-bg);color:var(--mut-ink);font-style:normal;font-size:12px;font-weight:800}
+  .st.done i{background:var(--ok-bg);color:var(--ok-ink)}
+  .st.now i{background:var(--p-brand);color:#fff;box-shadow:0 0 0 3px #CFE5DB}
+  .st.now{color:var(--p-ink)}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <span class="brand">HOUSEHOLD APP<em>.</em></span>
+  <span class="sub">Rural housing · beneficiary household · walkthrough mockup</span>
+  <span class="spacer"></span>
+  <a href="index.html">← Back to overview</a>
+  <a href="06-housing-inspector-walkthrough.html">Inspector walkthrough →</a>
+</div>
+
+<div class="stage">
+<div class="phone-wrap"><div class="phone"><div class="notch"></div><div class="holder">
+
+<!-- S1 INTRO -->
+<section class="scene" data-id="intro">
+  <div class="sb"><span>08:10</span><span class="r"><span class="cell">4G</span><span class="batt"></span></span></div>
+  <div class="body">
+    <div style="margin-bottom:10px">
+      <div class="h-title">Your house, built right.</div>
+      <p class="h-sub">A concept that extends the stage-photo app households already use.</p>
+    </div>
+    <div class="card">
+      <div class="seclabel">The existing app does — as publicly described</div>
+      <div class="row"><div class="grow"><div class="ttl">Stage photos</div><div class="meta">Geo-tagged, time-stamped photos at set construction stages, which release each instalment</div></div></div>
+      <div class="row"><div class="grow"><div class="ttl">Photo checks</div><div class="meta">Automated checks on completion photos for roof, walls and doors; a fraud-detection model</div></div></div>
+    </div>
+    <div class="card" style="border-color:#BFD8CD;background:#F3FAF6">
+      <div class="seclabel">This concept adds — for the household</div>
+      <div class="row"><div class="grow"><div class="ttl">Guidance before each stage</div><div class="meta">What good work looks like, while it can still be fixed</div></div></div>
+      <div class="row"><div class="grow"><div class="ttl">Help supervising the builder</div><div class="meta">Quality checks on the mason's work, with words to say</div></div></div>
+      <div class="row"><div class="grow"><div class="ttl">A check on what you are charged</div><div class="meta">Quantities and prices against what is typical nearby</div></div></div>
+      <div class="row"><div class="grow"><div class="ttl">Help, not rejection</div><div class="meta">Anything unclear brings a visit; the app never turns a household down</div></div></div>
+    </div>
+    <div class="note" style="margin-bottom:8px">Based on public information only, so this may understate what the existing system already does.</div>
+    <button class="btn adv pulse" data-adv>Start</button>
+  </div>
+</section>
+
+<!-- S2 HOME -->
+<section class="scene" data-id="home">
+  <div class="sb"><span>08:12</span><span class="r"><span class="cell">4G</span><span class="batt"></span></span></div>
+  <div class="body">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+      <div><div class="h-title">My house</div><p class="h-sub">Sunita Devi · Bhairavpur · sanctioned Sep 2026</p></div>
+      <span class="chip mut">🔊 हिंदी</span>
+    </div>
+    <div class="card">
+      <div class="seclabel">Stages</div>
+      <div class="steps">
+        <div class="st done"><i>✓</i><span>Foundation</span></div>
+        <div class="st done"><i>✓</i><span>Plinth</span></div>
+        <div class="st now"><i>3</i><span>Lintel</span></div>
+        <div class="st"><i>4</i><span>Roof</span></div>
+        <div class="st"><i>5</i><span>Finished</span></div>
+      </div>
+      <div class="note" style="margin-top:8px">Walls are up to lintel height. The lintel band is the next thing to be cast.</div>
+    </div>
+    <button class="card adv pulse" data-adv style="width:100%;text-align:left;cursor:pointer">
+      <div class="h3">Before the lintel is cast</div>
+      <div class="note">3 things to check with your mason · about 10 minutes</div>
+      <div class="chiprow"><span class="chip warn">Do this today</span></div>
+    </button>
+    <div class="card">
+      <div class="seclabel">Money</div>
+      <div class="kv"><span>Received so far</span><b>₹40,000 of ₹1,20,000</b></div>
+      <div class="kv"><span>Next instalment</span><b>₹40,000 at lintel level</b></div>
+      <div class="kv"><span>Builder · Ramesh Kumar</span><b>₹14,000 paid of ₹38,000</b></div>
+    </div>
+    <div class="note" style="text-align:center;padding:4px 14px">All names and amounts fictional · stages and instalments illustrative</div>
+  </div>
+</section>
+
+<!-- S3 DEAL -->
+<section class="scene" data-id="deal">
+  <div class="sb"><span>08:13</span><span class="r"><span class="cell">4G</span><span class="batt"></span></span></div>
+  <div class="ah"><button class="back">‹</button><div class="t">Your deal with the builder<small>Recorded 14 Oct · spoken, then read back</small></div><span class="step">₹</span></div>
+  <div class="body">
+    <div class="card">
+      <div class="seclabel">Who is building</div>
+      <div class="kv"><span>Builder (mason)</span><b>Ramesh Kumar</b></div>
+      <div class="kv"><span>He provides</span><b>Labour and tools</b></div>
+      <div class="kv"><span>You buy</span><b>Materials, through him</b></div>
+      <div class="kv"><span>Design</span><b>Type B · 25 sq m with kitchen</b></div>
+    </div>
+    <div class="card">
+      <div class="seclabel">Labour — ₹38,000, paid after each stage</div>
+      <div class="kv"><span>After plinth</span><b style="color:#1E7B3C">₹10,000 paid ✓</b></div>
+      <div class="kv"><span>After lintel</span><b>₹10,000</b></div>
+      <div class="kv"><span>After roof</span><b>₹12,000</b></div>
+      <div class="kv"><span>When finished</span><b>₹6,000</b></div>
+    </div>
+    <div class="note" style="margin-bottom:8px">Paying after each stage, not before, is what keeps a builder on the job. The app reminds you of this deal whenever money is asked for.</div>
+    <button class="btn adv pulse" data-adv>Check today's work</button>
+  </div>
+</section>
+
+<!-- S4 GUIDE -->
+<section class="scene" data-id="guide">
+  <div class="sb"><span>08:15</span><span class="r"><span class="cell">4G</span><span class="batt"></span></span></div>
+  <div class="ah"><button class="back">‹</button><div class="t">Before the lintel is cast<small>Stage 3 of 5 · Type B design</small></div><span class="step">3/5</span></div>
+  <div class="body">
+    <div class="card"><div class="big">Once the concrete is poured, these cannot be fixed cheaply. Check them now, with your mason beside you.</div>
+      <button class="btn sec sm" style="margin-top:8px">🔊 Play in Hindi</button></div>
+    <div class="seclabel">Three things to look for</div>
+    <div class="card" style="padding:2px 12px">
+      <div class="row"><div class="grow"><div class="ttl">1 · The band goes all the way round</div><div class="meta">One unbroken ring on top of every wall, across door and window openings</div></div></div>
+      <div class="row"><div class="grow"><div class="ttl">2 · Steel bars inside the band</div><div class="meta">Four long bars with ties, as in your design sheet</div></div></div>
+      <div class="row"><div class="grow"><div class="ttl">3 · Walls kept wet</div><div class="meta">New brickwork watered morning and evening for a week</div></div></div>
+    </div>
+    <div class="seclabel">What the app needs from you</div>
+    <div class="card" style="padding:2px 12px">
+      <div class="row"><div class="grow"><div class="ttl">2 photos</div><div class="meta">The whole house from the front, then one corner of the band close up</div></div></div>
+      <div class="row"><div class="grow"><div class="ttl">2 questions</div><div class="meta">How many bars you can count, and whether the walls were watered today</div></div></div>
+    </div>
+    <div class="note" style="margin-bottom:8px">Checklist illustrative; it would follow the state's own design sheets.</div>
+    <button class="btn adv pulse" data-adv>Start</button>
+  </div>
+</section>
+
+<!-- S5 CAPTURE FRONT -->
+<section class="scene" data-id="cap-front">
+  <div class="vf">
+    <div class="vf-top"><div class="cnt">Photo 1 of 2</div><div class="ti">The whole house, from the front</div><div class="no">Step back until all four corners are in the frame</div></div>
+    <div class="gps">At your plot · GPS weak</div>
+    <div class="vf-scene"><svg viewBox="0 0 320 240" preserveAspectRatio="xMidYMid meet"><use href="#sc-h-front"/></svg></div>
+    <div class="guide"><i></i><i></i><i></i><i></i></div>
+    <div class="vf-bot">
+      <div class="thumbs"></div>
+      <div class="shutrow"><button class="shutter adv pulse" data-adv aria-label="Take photo"></button></div>
+    </div>
+  </div>
+</section>
+
+<!-- S6 CAPTURE BAND -->
+<section class="scene" data-id="cap-band">
+  <div class="vf">
+    <div class="vf-top"><div class="cnt">Photo 2 of 2</div><div class="ti">The band, above the back door</div><div class="no">Close enough to see the steel bars inside the wooden mould</div></div>
+    <div class="gps">At your plot · GPS weak</div>
+    <div class="vf-scene"><svg viewBox="0 0 320 240" preserveAspectRatio="xMidYMid meet"><use href="#sc-h-band"/></svg></div>
+    <div class="guide"><i></i><i></i><i></i><i></i></div>
+    <div class="vf-bot">
+      <div class="thumbs"><div class="thumb"><svg viewBox="0 0 320 240"><use href="#sc-h-front"/></svg></div></div>
+      <div class="shutrow"><button class="shutter adv pulse" data-adv aria-label="Take photo"></button></div>
+    </div>
+  </div>
+</section>
+
+<!-- S7 QUESTIONS -->
+<section class="scene" data-id="check">
+  <div class="sb"><span>08:24</span><span class="r"><span class="cell">4G</span><span class="batt"></span></span></div>
+  <div class="ah"><button class="back">‹</button><div class="t">Two quick questions<small>Lintel stage · your house</small></div><span class="step">?</span></div>
+  <div class="body">
+    <div class="card">
+      <div class="big">How many long steel bars can you count inside the band?</div>
+      <div class="numwrap"><div class="val">2</div><span class="unit">bars</span></div>
+      <div class="note">The app counted 2 in your photo as well. Your design sheet shows 4.</div>
+    </div>
+    <div class="card">
+      <div class="big">Were the walls watered today?</div>
+      <div style="display:flex;gap:8px;margin-top:9px">
+        <span class="chip mut" style="padding:8px 16px;font-size:13px">Yes</span>
+        <span class="chip warn" style="padding:8px 16px;font-size:13px;outline:2px solid #C98D00">No</span>
+        <span class="chip mut" style="padding:8px 16px;font-size:13px">Not sure</span>
+      </div>
+    </div>
+    <button class="btn adv pulse" data-adv>See what the app found</button>
+    <button class="btn sec">I can't check this one</button>
+  </div>
+</section>
+
+<!-- S8 ANALYZING -->
+<section class="scene" data-id="analyzing">
+  <div class="sb"><span>08:25</span><span class="r"><span class="cell">3G</span><span class="batt"></span></span></div>
+  <div class="ah"><button class="back">‹</button><div class="t">Looking at your photos…<small>2 photos · 2 answers · 0.9 MB sent</small></div><span class="step">AI</span></div>
+  <div class="body">
+    <div style="display:flex;gap:6px;margin-bottom:10px">
+      <div class="thumb" style="border-color:var(--p-line)"><svg viewBox="0 0 320 240"><use href="#sc-h-front"/></svg></div>
+      <div class="thumb" style="border-color:var(--p-line)"><svg viewBox="0 0 320 240"><use href="#sc-h-band"/></svg></div>
+    </div>
+    <div class="scanline"><span class="ok">✓</span> Walls at lintel height on all four sides</div>
+    <div class="scanline"><span class="ok">✓</span> Same house as your plinth photo of 02 Nov</div>
+    <div class="scanline"><span class="ok">✓</span> Steel bars counted in the band — 2</div>
+    <div class="scanline"><span class="spin" aria-hidden="true"></span> Comparing with the Type B design sheet…</div>
+    <div class="scanline" style="color:var(--p-soft)"><span>•</span> Location: GPS signal weak, could not confirm the plot</div>
+    <button class="btn adv pulse" data-adv>See the result</button>
+  </div>
+</section>
+
+<!-- S9 RESULT -->
+<section class="scene" data-id="result">
+  <div class="sb"><span>08:26</span><span class="r"><span class="cell">4G</span><span class="batt"></span></span></div>
+  <div class="ah"><button class="back">‹</button><div class="t">Before the lintel is cast<small>Result · your house</small></div><span class="step">!</span></div>
+  <div class="body">
+    <span class="verdict-chip" style="background:var(--warn-bg);color:var(--warn-ink)">2 THINGS TO FIX BEFORE CASTING</span>
+    <p class="big" style="margin:8px 2px 2px;font-weight:600">Ask your mason to fix these today. It costs little now and a great deal later.</p>
+    <p class="note" style="margin:0 2px 8px">The walls themselves look straight and even. Nothing here affects your instalment.</p>
+    <div class="find serious"><span class="chip bad">Fix first</span><h4>The band stops at the back door</h4>
+      <div class="fl">What I see</div><p>The wooden mould ends on each side of the back door opening. The band would not join up over the door.</p>
+      <div class="fl">Why it matters</div><p>An unbroken band ties the walls together. With a gap, walls can crack apart in an earthquake or heavy storm.</p>
+      <div class="fl">What to say to your mason</div><p>"The band must run over the back door too, in one piece with the rest."</p>
+      <button class="btn sec sm" style="margin-top:7px">🔊 Play this for the mason</button></div>
+    <div class="find moderate"><span class="chip warn">Fix</span><h4>2 steel bars where the design shows 4</h4>
+      <div class="fl">Why it matters</div><p>Fewer bars make a weaker band. You are also being charged for steel; see Builder and costs.</p>
+      <div class="fl">What to say to your mason</div><p>"The design sheet shows four bars with ties. Please add the other two."</p></div>
+    <div class="find minor"><span class="chip mut">Remember</span><h4>Water the walls morning and evening</h4>
+      <div class="fl">Why it matters</div><p>Brickwork that dries too fast stays weak. Seven days of watering is enough.</p></div>
+    <div class="card"><div class="seclabel">Could not check</div><div class="note">The strength of the cement mix. A visiting engineer can look at this; it is noted as not checked, not as passed.</div></div>
+    <button class="btn adv pulse" data-adv>Builder and costs</button>
+  </div>
+</section>
+
+<!-- S10 COSTS -->
+<section class="scene" data-id="costs">
+  <div class="sb"><span>08:31</span><span class="r"><span class="cell">4G</span><span class="batt"></span></span></div>
+  <div class="ah"><button class="back">‹</button><div class="t">What the builder is asking<small>Materials for lintel and roof · told to the app 20 Nov</small></div><span class="step">₹</span></div>
+  <div class="body">
+    <div class="card" style="border-color:#E8CF9A;background:#FFF9EA">
+      <span class="chip warn">Higher than typical here</span>
+      <div class="h3" style="margin-top:7px">Asked ₹46,400 · typical ₹30,000–35,000</div>
+      <div class="note" style="margin-top:4px">For a Type B house at this stage in your block. That is about ₹11,000 or more above the usual range.</div>
+    </div>
+    <div class="seclabel">Line by line</div>
+    <div class="card" style="padding:2px 12px">
+      <div class="row"><div class="grow"><div class="ttl">Cement · 45 bags at ₹480</div><div class="meta">Typical: 28–32 bags at ₹390–410 a bag</div></div><span class="chip bad">Too many, too dear</span></div>
+      <div class="row"><div class="grow"><div class="ttl">Steel · 200 kg at ₹76</div><div class="meta">Typical: 180–200 kg at ₹62–66 a kg</div></div><span class="chip warn">Price high</span></div>
+      <div class="row"><div class="grow"><div class="ttl">Sand · 3 trolleys at ₹3,200</div><div class="meta">Typical: 3 trolleys at ₹2,600–3,000</div></div><span class="chip mut">A little high</span></div>
+    </div>
+    <div class="note" style="margin-bottom:8px">Typical quantities come from the design sheet; typical prices from the block rate list and what nearby households paid this month. Prices move, so this is a guide and not a verdict on your builder.</div>
+    <button class="btn adv pulse" data-adv>What can I do?</button>
+  </div>
+</section>
+
+<!-- S11 HELP -->
+<section class="scene" data-id="help">
+  <div class="sb"><span>08:33</span><span class="r"><span class="cell">4G</span><span class="batt"></span></span></div>
+  <div class="ah"><button class="back">‹</button><div class="t">What you can do<small>Builder's prices · your choice</small></div><span class="step">3</span></div>
+  <div class="body">
+    <div class="card">
+      <div class="h3">1 · Ask for the shop receipt</div>
+      <div class="note" style="margin-top:3px">Photograph it here. The app reads the bags and the price, and counts the bags delivered against it.</div>
+      <button class="btn sec sm" style="margin-top:8px">Photograph a receipt</button>
+    </div>
+    <div class="card">
+      <div class="h3">2 · Show the builder the usual prices</div>
+      <div class="note" style="margin-top:3px">One plain page: what this design needs and what it costs nearby. Easier than arguing from memory.</div>
+      <button class="btn sec sm" style="margin-top:8px">Show the price page</button>
+    </div>
+    <div class="card" style="border-color:#BFD8CD;background:#F3FAF6">
+      <div class="h3">3 · Ask the block office for help</div>
+      <div class="note" style="margin-top:3px">Someone from the block will call or visit. Your builder is not told that you asked.</div>
+      <div class="chiprow"><span class="chip ok">Asked 20 Nov · visit this week</span></div>
+    </div>
+    <div class="note" style="margin-bottom:8px">Ramesh says the band over the back door is now fixed.</div>
+    <button class="btn adv pulse" data-adv>Check the fix</button>
+  </div>
+</section>
+
+<!-- S12 RECHECK PHOTO -->
+<section class="scene" data-id="cap-fixed">
+  <div class="vf">
+    <div class="vf-top"><div class="cnt">Check a fix · 1 photo</div><div class="ti">The band, above the back door</div><div class="no">Same place as before, mould and steel bars in the frame</div></div>
+    <div class="gps">At your plot · GPS weak</div>
+    <div class="vf-scene"><svg viewBox="0 0 320 240" preserveAspectRatio="xMidYMid meet"><use href="#sc-h-band-fixed"/></svg></div>
+    <div class="guide"><i></i><i></i><i></i><i></i></div>
+    <div class="vf-bot"><div class="shutrow"><button class="shutter adv pulse" data-adv aria-label="Take photo"></button></div></div>
+  </div>
+</section>
+
+<!-- S13 RESOLVED -->
+<section class="scene" data-id="resolved">
+  <div class="sb"><span>16:40</span><span class="r"><span class="cell">4G</span><span class="batt"></span></span></div>
+  <div class="ah"><button class="back">‹</button><div class="t">Fix checked<small>Band above the back door</small></div><span class="step">✓</span></div>
+  <div class="body">
+    <span class="verdict-chip" style="background:var(--ok-bg);color:var(--ok-ink)">FIXED — GOOD TO CAST</span>
+    <div class="card" style="margin-top:10px">
+      <div class="seclabel">What I see now</div>
+      <p class="big">The mould now runs across the back door and joins the band on both sides. Four bars with ties are in place along this stretch.</p>
+      <div class="note" style="margin-top:9px">Keep watering the walls until the band is cast and for a week after.</div>
+    </div>
+    <div class="card" style="padding:2px 12px">
+      <div class="kv"><span>Before · this morning</span><b>photo kept</b></div>
+      <div class="kv"><span>After · this afternoon</span><b>photo kept</b></div>
+    </div>
+    <div class="note" style="margin-bottom:8px">Three days later the lintel is cast.</div>
+    <button class="btn adv pulse" data-adv>Send my lintel stage photo</button>
+  </div>
+</section>
+
+<!-- S14 SUBMIT -->
+<section class="scene" data-id="submit">
+  <div class="sb"><span>09:05</span><span class="r"><span class="cell">4G</span><span class="batt"></span></span></div>
+  <div class="ah"><button class="back">‹</button><div class="t">Lintel stage sent<small>For your ₹40,000 instalment · 24 Nov</small></div><span class="step">→</span></div>
+  <div class="body">
+    <div class="card">
+      <div class="seclabel">Where it stands</div>
+      <div class="kv"><span>Stage photo</span><b style="color:#1E7B3C">Received ✓</b></div>
+      <div class="kv"><span>Lintel cast on all walls</span><b style="color:#1E7B3C">Seen in photo ✓</b></div>
+      <div class="kv"><span>Same house as earlier stages</span><b style="color:#1E7B3C">Yes ✓</b></div>
+      <div class="kv"><span>Location of the plot</span><b style="color:#8A5A00">Could not confirm</b></div>
+    </div>
+    <div class="card" style="border-color:#E8CF9A;background:#FFF9EA">
+      <span class="chip warn">An officer will visit</span>
+      <div class="h3" style="margin-top:7px">Nothing has been rejected.</div>
+      <div class="note" style="margin-top:4px">Your phone's location was weak and showed a spot 140 m from your plot. An officer from the block will come to confirm the place. You do not need to do anything.</div>
+      <div class="kv" style="margin-top:6px"><span>Visit expected by</span><b>01 Dec</b></div>
+      <div class="kv"><span>Instalment</span><b>Released once confirmed</b></div>
+    </div>
+    <button class="btn sec sm" style="margin-bottom:8px">🔊 Hear this in Hindi</button>
+    <button class="btn adv pulse" data-adv>Continue</button>
+  </div>
+</section>
+
+<!-- S15 LEDGER -->
+<section class="scene" data-id="ledger">
+  <div class="sb"><span>11:20</span><span class="r"><span class="cell">4G</span><span class="batt"></span></span></div>
+  <div class="ah"><button class="back">‹</button><div class="t">Money in, money out<small>Your house · 27 Nov</small></div><span class="step">₹</span></div>
+  <div class="body">
+    <div class="card" style="border-color:#BFD8CD;background:#F3FAF6">
+      <span class="chip ok">Instalment received</span>
+      <div class="h3" style="margin-top:7px">₹40,000 reached your account on 27 Nov</div>
+      <div class="note" style="margin-top:4px">The officer visited on 26 Nov and confirmed your plot.</div>
+    </div>
+    <div class="card" style="padding:2px 12px">
+      <div class="kv"><span>Received from the scheme</span><b>₹80,000</b></div>
+      <div class="kv"><span>Spent on materials</span><b>₹64,300</b></div>
+      <div class="kv"><span>Paid to builder</span><b>₹14,000 of ₹38,000</b></div>
+      <div class="kv"><span>Due to builder now · lintel done</span><b>₹6,000</b></div>
+    </div>
+    <div class="card" style="border-color:#E8CF9A;background:#FFF9EA">
+      <span class="chip warn">Before you pay</span>
+      <div class="h3" style="margin-top:7px">Ramesh asked for ₹10,000 ahead of the roof.</div>
+      <div class="note" style="margin-top:4px">Your deal says ₹12,000 after the roof is cast. You have already paid ₹4,000 ahead. Paying after each stage keeps the work moving.</div>
+      <button class="btn sec sm" style="margin-top:8px">🔊 Play the deal back</button>
+    </div>
+    <button class="btn adv pulse" data-adv>Finish</button>
+  </div>
+</section>
+
+<!-- S16 END -->
+<section class="scene" data-id="end">
+  <div class="sb"><span>11:21</span><span class="r"><span class="cell">4G</span><span class="batt"></span></span></div>
+  <div class="body" style="display:flex;flex-direction:column;justify-content:center;text-align:center;gap:14px">
+    <div class="h-title" style="font-size:27px">That's the household loop<span style="color:#A3541A">.</span></div>
+    <p class="h-sub" style="max-width:270px;margin:0 auto">Record the deal → check the work before each stage → fix it while it is cheap → check what you are charged → send the stage photo → pay the builder by stage.</p>
+    <p class="h-sub" style="max-width:270px;margin:0 auto;font-weight:600;color:var(--p-brand)">Anything the app could not confirm went to a block inspector as a visit — that's the second walkthrough.</p>
+    <a class="btn" href="06-housing-inspector-walkthrough.html" style="text-decoration:none;max-width:260px;margin:6px auto 0">Open the inspector walkthrough →</a>
+    <button class="btn sec adv pulse" data-adv style="max-width:260px;margin:0 auto">Restart ↺</button>
+  </div>
+</section>
+
+</div></div></div>
+
+<!-- narration -->
+<aside class="notep" aria-live="polite">
+  <div class="notecard">
+    <div class="k" id="n-k">SCENE 1</div>
+    <h3 id="n-title">—</h3>
+    <div class="fld"><b>What's happening</b><p id="n-what">—</p></div>
+    <div class="fld"><b>Why it's designed this way</b><p id="n-why">—</p></div>
+    <div class="fld vs"><b>Beyond the existing app</b><p id="n-agent">—</p></div>
+    <div class="navrow">
+      <button id="prev">← BACK</button>
+      <span class="cnt" id="n-count">1 / 16</span>
+      <button id="next">NEXT →</button>
+    </div>
+    <div class="dots" id="dots" role="tablist" aria-label="Scenes"></div>
+  </div>
+  <p class="hint">Tap the glowing element on the phone to act as the household — or use NEXT / arrow keys. Comparisons with the existing app (AwaasApp) rest on public documents only and may understate what it already does. The app would be voice-first in the household's language; it is shown in English here. All data is fictional.</p>
+</aside>
+</div>
+
+<svg width="0" height="0" style="position:absolute">
+<defs>
+<symbol id="sc-h-front" viewBox="0 0 320 240">
+  <rect width="320" height="240" fill="#33434A"/>
+  <rect y="176" width="320" height="64" fill="#4A4238"/>
+  <rect x="52" y="168" width="216" height="14" fill="#6E7F8A"/>
+  <rect x="60" y="84" width="200" height="86" fill="#8C5A44"/>
+  <g stroke="#6F4534" stroke-width="1">
+    <line x1="60" y1="98" x2="260" y2="98"/><line x1="60" y1="112" x2="260" y2="112"/><line x1="60" y1="126" x2="260" y2="126"/><line x1="60" y1="140" x2="260" y2="140"/><line x1="60" y1="154" x2="260" y2="154"/>
+  </g>
+  <rect x="140" y="106" width="38" height="64" fill="#33434A"/>
+  <rect x="84" y="112" width="32" height="28" fill="#33434A"/>
+  <rect x="204" y="112" width="32" height="28" fill="#33434A"/>
+  <rect x="58" y="76" width="204" height="10" fill="#B58B5A" stroke="#7A5A34"/>
+  <g stroke="#7A5A34" stroke-width="2"><line x1="80" y1="86" x2="80" y2="170"/><line x1="240" y1="86" x2="240" y2="170"/></g>
+  <polygon points="276,176 300,176 294,160 282,160" fill="#9AA8B2"/>
+  <rect x="22" y="150" width="20" height="26" fill="#7C8B96"/>
+  <text x="62" y="70" font-family="Arial" font-size="9" fill="#E9D9B8">MOULD FOR LINTEL BAND</text>
+</symbol>
+<symbol id="sc-h-band" viewBox="0 0 320 240">
+  <rect width="320" height="240" fill="#2C3A41"/>
+  <rect x="0" y="120" width="120" height="120" fill="#8C5A44"/>
+  <rect x="200" y="120" width="120" height="120" fill="#8C5A44"/>
+  <rect x="120" y="120" width="80" height="120" fill="#1F2A30"/>
+  <g stroke="#6F4534" stroke-width="1"><line x1="0" y1="150" x2="120" y2="150"/><line x1="0" y1="180" x2="120" y2="180"/><line x1="0" y1="210" x2="120" y2="210"/><line x1="200" y1="150" x2="320" y2="150"/><line x1="200" y1="180" x2="320" y2="180"/><line x1="200" y1="210" x2="320" y2="210"/></g>
+  <rect x="0" y="78" width="118" height="42" fill="#B58B5A" stroke="#7A5A34" stroke-width="2"/>
+  <rect x="202" y="78" width="118" height="42" fill="#B58B5A" stroke="#7A5A34" stroke-width="2"/>
+  <g stroke="#2B3338" stroke-width="4" stroke-linecap="round"><line x1="4" y1="92" x2="112" y2="92"/><line x1="4" y1="108" x2="112" y2="108"/><line x1="208" y1="92" x2="316" y2="92"/><line x1="208" y1="108" x2="316" y2="108"/></g>
+  <line x1="122" y1="99" x2="198" y2="99" stroke="#E8B6A8" stroke-width="2" stroke-dasharray="7 5"/>
+  <text x="128" y="70" font-family="Arial" font-size="10" fill="#E8B6A8">GAP OVER DOOR</text>
+  <text x="8" y="70" font-family="Arial" font-size="9" fill="#E9D9B8">2 BARS</text>
+</symbol>
+<symbol id="sc-h-band-fixed" viewBox="0 0 320 240">
+  <rect width="320" height="240" fill="#2C3A41"/>
+  <rect x="0" y="120" width="120" height="120" fill="#8C5A44"/>
+  <rect x="200" y="120" width="120" height="120" fill="#8C5A44"/>
+  <rect x="120" y="120" width="80" height="120" fill="#1F2A30"/>
+  <g stroke="#6F4534" stroke-width="1"><line x1="0" y1="150" x2="120" y2="150"/><line x1="0" y1="180" x2="120" y2="180"/><line x1="0" y1="210" x2="120" y2="210"/><line x1="200" y1="150" x2="320" y2="150"/><line x1="200" y1="180" x2="320" y2="180"/><line x1="200" y1="210" x2="320" y2="210"/></g>
+  <rect x="0" y="70" width="320" height="50" fill="#B58B5A" stroke="#7A5A34" stroke-width="2"/>
+  <g stroke="#2B3338" stroke-width="3.5" stroke-linecap="round"><line x1="4" y1="80" x2="316" y2="80"/><line x1="4" y1="90" x2="316" y2="90"/><line x1="4" y1="100" x2="316" y2="100"/><line x1="4" y1="110" x2="316" y2="110"/></g>
+  <g stroke="#56D179" stroke-width="1.6"><line x1="60" y1="76" x2="60" y2="114"/><line x1="120" y1="76" x2="120" y2="114"/><line x1="180" y1="76" x2="180" y2="114"/><line x1="240" y1="76" x2="240" y2="114"/></g>
+  <text x="112" y="60" font-family="Arial" font-size="10" fill="#9FD08A">BAND CONTINUOUS · 4 BARS</text>
+</symbol>
+</defs>
+</svg>
+
+<script>
+const NOTES={
+ intro:{t:"Extending what households already use",
+  w:"The opening screen states the pitch plainly: the existing app collects stage photos to release instalments; this concept keeps that and adds help for the household that is building.",
+  y:"The household is the client of the build, not a contractor under audit. They hire a mason, often with no building experience of their own, and bear the cost of bad work. The app's first job is to help them get a sound house.",
+  a:"Publicly, AwaasApp is described as capturing geo-tagged, time-stamped stage photos, with automated checks on completion photos and a fraud-detection model. We found no public description of construction guidance, builder supervision or cost checks. That is a statement about public documents, not about the system."},
+ home:{t:"One house, five stages",
+  w:"Sunita opens the app. It shows where her house stands, what to do today, and her money: what has arrived, what comes next, and what she has paid her builder.",
+  y:"The household's questions are simple — what now, and where is my money. Everything else sits behind those. The language chip stands in for a voice-first interface; many users will not read English or type.",
+  a:"The stage tracker and instalment status mirror what the existing system already holds. The 'do this today' card and the builder line are new."},
+ deal:{t:"The deal, on record",
+  w:"When she hired Ramesh, Sunita spoke the terms into the app: who buys what, the total for labour, and payment after each stage. The app read it back and saved it.",
+  y:"Most of these agreements are verbal, which is where disputes and overcharging start. A recorded deal with stage-wise payment gives the household something to point to, and protects an honest builder too.",
+  a:"The framework maps a trained mason to each beneficiary, but public material does not describe recording the household's terms with their builder. Scheme rules bar the state from engaging contractors; households hiring a mason is normal and expected."},
+ guide:{t:"Guidance before the stage, not after",
+  w:"Before the lintel is cast, the app sets out three things to check with the mason and what it needs: two photos and two answers.",
+  y:"A stage photo taken after the concrete is poured can only record a mistake. The same visit a few days earlier can prevent it. Three checks, not thirty: a household will do a short list.",
+  a:"The existing stage photo documents a completed stage for payment. This adds a pre-stage check aimed at quality. The checklist here is illustrative and would follow each state's design sheets."},
+ "cap-front":{t:"One photo, two uses",
+  w:"The first photo is the whole house from the front, with a framing guide and one instruction.",
+  y:"This is the same kind of photo the household already takes for the instalment. Reusing it means the quality check costs them almost nothing extra.",
+  a:"Geo-tagged capture is what the existing app does today. Note the weak GPS reading in the corner; it matters later."},
+ "cap-band":{t:"The close-up that matters",
+  w:"The second photo is a close view of the band above the back door, with the steel bars visible inside the mould.",
+  y:"The app chooses the spot: openings are where bands are most often left broken. A guided close-up gives the model something it can actually judge.",
+  a:"We found no public description of close-up structural photos in the existing flow. Completion-photo checks are described as looking for roof, walls and doors."},
+ check:{t:"Two questions a household can answer",
+  w:"Sunita counts the steel bars and says whether the walls were watered. The app shows its own count beside hers.",
+  y:"Some things photos cannot prove, and the household is on site every day. The questions use counting and yes/no, not measurements that need tools or training. 'I can't check this one' is always available.",
+  a:"Household observations as structured inputs are an addition; the existing flow is described as photo-based."},
+ analyzing:{t:"An answer while the mason is still there",
+  w:"The photos and answers go up. The steps are named: stage seen, same house as before, bars counted, design compared, location not confirmed.",
+  y:"The result arrives in a minute, while the mason is on site and the mould is open. The weak location is recorded honestly instead of being guessed.",
+  a:"Matching against earlier photos of the same house and reading construction detail go beyond what is publicly described. The existing system may do more than is documented."},
+ result:{t:"What to fix, and what to say",
+  w:"Two things to fix before casting and one reminder, each with what the app sees, why it matters and words to say to the mason, playable aloud. The app says clearly that none of this affects the instalment.",
+  y:"A household facing a mason has little standing to argue technique. A spoken explanation the mason hears directly changes that. Separating quality advice from payment keeps people honest with the app.",
+  a:"This is the centre of the pitch: the same photos used for compliance are turned into advice for the household. Severity and wording are AI-generated against an illustrative checklist; what it could not check is listed as such."},
+ costs:{t:"Is the builder's price fair?",
+  w:"Sunita told the app what Ramesh is asking for materials. The app compares quantities with her design and prices with the local range, line by line.",
+  y:"The grant is fixed, so every rupee overcharged is a rupee of the household's own debt. Households rarely know how many bags a 25 sq m house needs. The app gives a range and calls it a guide, because prices vary and builders deserve fairness too.",
+  a:"No cost or price check is publicly described in the existing app. Where reference prices would come from — block rate lists, other households' entries — is an assumption to settle with the programme."},
+ help:{t:"Three ways forward, the household chooses",
+  w:"The app offers options: photograph the receipt, show the builder a plain price page, or ask the block office for help. Sunita has asked for help; a visit is booked.",
+  y:"The household lives beside their builder; confrontation has a cost. Options run from gentle to supported, and asking for help is private. The request reaches an inspector as support, not as a complaint against the household.",
+  a:"Existing grievance channels sit outside the app as publicly described. Routing a household's request to a block inspector's visit list is new."},
+ "cap-fixed":{t:"Check the fix with one photo",
+  w:"Ramesh says the band is fixed. One photo of the same spot.",
+  y:"A re-check must be quick, or it will not happen before the pour.",
+  a:"Before-and-after pairs on a single finding are an addition to the stage-photo record."},
+ resolved:{t:"Fixed, and it says why",
+  w:"The band now runs over the door with four bars. The app confirms it is good to cast and keeps both photos.",
+  y:"The household gets a clear go-ahead, and the builder gets credit for the fix. Both photos stay on the house's record.",
+  a:"The record now shows a defect found and fixed before the stage was certified — information an after-the-fact stage photo cannot carry."},
+ submit:{t:"Unclear means a visit, not a rejection",
+  w:"The lintel photo is sent for the instalment. Everything checks out except location: weak GPS placed the phone 140 m from the plot. The app tells Sunita an officer will visit and that nothing has been rejected.",
+  y:"A poor household should not be turned down by an algorithm, and should not have to work out what went wrong. Anything unconfirmed goes to a person, with a date. The cost of a false alarm falls on the system, not the household.",
+  a:"Public audit reports describe houses geo-tagged far from their sites. Flagging that is in the spirit of the existing checks; what is added is how the household experiences it — plain words, a visit date, no penalty until verified."},
+ ledger:{t:"Pay the builder by stage",
+  w:"The officer confirmed the plot and the instalment arrived. The ledger shows money in, money out and what is due. Ramesh has asked for an advance; the app reminds Sunita of the deal.",
+  y:"Advances are how households lose leverage and how houses stall half-built. The reminder quotes the deal she recorded; it does not accuse anyone.",
+  a:"The existing system tracks instalments to the household. Tracking what the household pays onward to a builder is new, and stays on the household's phone unless they ask for help."},
+ end:{t:"The household loop, complete",
+  w:"Record the deal, check before each stage, fix while it is cheap, check the prices, send the stage photo, pay by stage.",
+  y:"The same evidence serves the household first and the programme second. A house that is checked as it is built needs less auditing afterwards.",
+  a:"Next: what the block inspector sees — visits raised by this app, and how records are verified before anyone is held to account."}
+};
+
+const strip=document.querySelector('.holder');
+const scenes=[...strip.querySelectorAll('.scene')];
+let idx=0;
+const $=id=>document.getElementById(id);
+function render(){
+  scenes.forEach(s=>s.classList.remove('active'));
+  const cur=scenes[idx];cur.classList.add('active');
+  const n=NOTES[cur.dataset.id]||{};
+  $('n-k').textContent=`SCENE ${idx+1}`;
+  $('n-title').textContent=n.t||'';
+  $('n-what').textContent=n.w||'';
+  $('n-why').textContent=n.y||'';
+  $('n-agent').textContent=n.a||'';
+  $('n-count').textContent=`${idx+1} / ${scenes.length}`;
+  $('prev').disabled=idx===0;
+  $('next').textContent=idx===scenes.length-1?'RESTART ↺':'NEXT →';
+  const dots=$('dots');dots.innerHTML='';
+  scenes.forEach((s,i)=>{const b=document.createElement('button');
+    b.title=(NOTES[s.dataset.id]||{}).t||s.dataset.id;
+    b.setAttribute('aria-current',i===idx?'true':'false');
+    b.setAttribute('aria-label',`Scene ${i+1}: ${b.title}`);
+    b.onclick=()=>{idx=i;render()};dots.appendChild(b);});
+}
+function step(d){idx=(idx+d+scenes.length)%scenes.length;render();}
+$('prev').onclick=()=>step(-1);
+$('next').onclick=()=>step(1);
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1);});
+strip.addEventListener('click',e=>{if(e.target.closest('[data-adv]'))step(1);});
+render();
+</script>
+</body>
+</html>

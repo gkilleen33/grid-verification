@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inspector Walkthrough — Rural Housing Concept</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+  :root{
+    --stage:#0D1512; --stage-2:#17241E; --card:#F4F1E6; --card-ink:#1B2730;
+    --accent:#2E8A72; --accent-deep:#14574B; --amber:#E0A429; --steel:#8FA99F;
+    --mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+    --sans:'IBM Plex Sans',system-ui,'Segoe UI',Roboto,sans-serif;
+    --disp:'Bricolage Grotesque','Arial Narrow',sans-serif;
+    --d-bg:#F0F3F2; --d-ink:#16211E; --d-soft:#53635D; --d-line:#D3DCD8;
+    --d-brand:#14574B; --ok-bg:#D6E8CE; --ok-ink:#1F3D14; --warn-bg:#F7E3B8; --warn-ink:#4A3305;
+    --bad-bg:#F6D6D2; --bad-ink:#5B1410; --mut-bg:#E1E7E5; --mut-ink:#3C4A45;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--stage);background-image:radial-gradient(1200px 600px at 70% -10%,var(--stage-2),var(--stage));color:#DCE8E3;font-family:var(--sans);min-height:100vh}
+  button{font-family:inherit;cursor:pointer}
+  :focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+  .bar{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:16px 26px;border-bottom:1px solid #24352E}
+  .brand{font-family:var(--disp);font-weight:800;font-size:20px;color:#F4F1E6}
+  .brand em{font-style:normal;color:var(--accent)}
+  .bar .sub{font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--steel);text-transform:uppercase}
+  .bar .spacer{flex:1}
+  .bar a{color:var(--steel);font-family:var(--mono);font-size:12px}
+  .stage{display:flex;gap:40px;justify-content:center;align-items:flex-start;padding:34px 24px 60px;flex-wrap:wrap}
+
+  /* ---------- browser window ---------- */
+  .winwrap{flex:0 1 760px;min-width:320px}
+  .win{background:#DDE4E1;border-radius:12px;box-shadow:0 22px 70px rgba(0,0,0,.5),0 0 0 1px #24352E;overflow:hidden}
+  .winbar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#C9D2CE}
+  .winbar .dots3{display:flex;gap:6px}
+  .winbar .dots3 i{width:11px;height:11px;border-radius:50%;background:#9FABA6}
+  .winbar .url{flex:1;background:#fff;border-radius:7px;font-family:var(--mono);font-size:11px;color:#53635D;padding:5px 11px}
+  .winbody{position:relative;height:640px;background:var(--d-bg);color:var(--d-ink)}
+  .scene{position:absolute;inset:0;display:none;flex-direction:column;overflow-y:auto;padding:18px 22px}
+  .scene.active{display:flex}
+
+  .dh{margin-bottom:12px}
+  .dh h1{font-family:var(--disp);font-weight:800;font-size:21px;color:var(--d-brand)}
+  .dh .sub{font-size:12px;color:var(--d-soft);margin-top:2px}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+  .kpi{background:#fff;border:1px solid var(--d-line);border-radius:11px;padding:10px 12px}
+  .kpi .kl{font-size:9.5px;letter-spacing:.08em;font-weight:800;text-transform:uppercase;color:var(--d-soft)}
+  .kpi .kv2{font-size:21px;font-weight:800;margin-top:2px}
+  .kpi .kn{font-size:10.5px;color:var(--d-soft);margin-top:1px}
+  .panel{background:#fff;border:1px solid var(--d-line);border-radius:12px;padding:13px 15px;margin-bottom:12px}
+  .panel h2{font-size:13px;font-weight:800;color:var(--d-brand);margin-bottom:3px}
+  .panel .pn{font-size:11px;color:var(--d-soft);margin-bottom:8px}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th{text-align:left;font-size:9.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--d-soft);padding:6px 7px;border-bottom:1.5px solid var(--d-line);white-space:nowrap}
+  td{padding:8px 7px;border-bottom:1px solid #E5EBE8;vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  td.num,th.num{text-align:right}
+  td.bad{color:#9B1C12;font-weight:700} td.okc{color:var(--ok-ink);font-weight:700}
+  tr.hot td{background:#FBF3F2}
+  .chip{display:inline-block;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700;white-space:nowrap}
+  .chip.ok{background:var(--ok-bg);color:var(--ok-ink)} .chip.warn{background:var(--warn-bg);color:var(--warn-ink)}
+  .chip.bad{background:var(--bad-bg);color:var(--bad-ink)} .chip.mut{background:var(--mut-bg);color:var(--mut-ink)}
+  .flag{border:1px solid var(--d-line);border-left:5px solid #B3261E;border-radius:11px;padding:10px 12px;margin-bottom:9px;background:#fff}
+  .flag.warnf{border-left-color:#C98D00}
+  .flag .ft{font-size:12.5px;font-weight:750;margin:4px 0 2px}
+  .flag p{font-size:11px;color:var(--d-soft);line-height:1.45}
+  .sevbar{display:flex;align-items:center;gap:9px;margin:6px 0;font-size:11.5px}
+  .sevbar .lab{width:64px;flex:none;font-weight:650}
+  .sevbar .tr2{flex:1;height:10px;border-radius:6px;background:var(--mut-bg);overflow:hidden}
+  .sevbar .tr2 i{display:block;height:100%}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .ev-ph{background:#39474F;border-radius:10px;height:190px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .ev-ph svg{width:100%;height:100%}
+  .kv{display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:6px 0;border-bottom:1px dashed var(--d-line)}
+  .kv:last-child{border-bottom:none}
+  .kv b{font-weight:700;text-align:right}
+  .meta-mono{font-family:var(--mono);font-size:10px;color:var(--d-soft);margin-top:6px}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .abtn{border:1.5px solid var(--d-line);background:#fff;border-radius:9px;padding:8px 12px;font-size:11.5px;font-weight:700;color:var(--d-ink)}
+  .abtn.primary{background:var(--d-brand);border-color:var(--d-brand);color:#fff}
+  .endwrap{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:14px;height:100%}
+  .endwrap h1{font-family:var(--disp);font-weight:800;font-size:26px;color:var(--d-brand)}
+  .endwrap p{font-size:13px;color:var(--d-soft);max-width:440px;line-height:1.55}
+
+  .adv{position:relative}
+  .adv.pulse::after{content:"";position:absolute;inset:-6px;border:2.5px solid var(--amber);border-radius:inherit;animation:pulse 1.6s ease-out infinite;pointer-events:none;border-radius:12px}
+  @keyframes pulse{0%{opacity:.9;transform:scale(.985)}70%{opacity:0;transform:scale(1.02)}100%{opacity:0}}
+  @media (prefers-reduced-motion:reduce){.adv.pulse::after{animation:none;opacity:.7}}
+
+  /* narration */
+  .notep{flex:0 1 430px;min-width:320px;max-width:470px;position:sticky;top:26px}
+  .notecard{background:var(--card);color:var(--card-ink);padding:26px 28px;border-radius:4px;box-shadow:0 16px 44px rgba(0,0,0,.4)}
+  .notecard .k{font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--accent-deep);text-transform:uppercase}
+  .notecard h3{font-family:var(--disp);font-weight:800;font-size:24px;line-height:1.05;margin:8px 0 14px;text-wrap:balance}
+  .notecard .fld{margin-bottom:13px}
+  .notecard .fld b{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#5E6E63;margin-bottom:4px}
+  .notecard .fld p{font-size:14px;line-height:1.55}
+  .navrow{display:flex;gap:10px;margin-top:18px;align-items:center}
+  .navrow button{flex:0 0 auto;background:var(--card-ink);color:var(--card);border:0;font-family:var(--mono);font-size:12.5px;letter-spacing:.06em;padding:10px 18px}
+  .navrow button:disabled{opacity:.35;cursor:default}
+  .navrow .cnt{font-family:var(--mono);font-size:12px;color:#5E6E63;flex:1;text-align:center}
+  .dots{display:flex;gap:4px;flex-wrap:wrap;margin-top:14px}
+  .dots button{width:14px;height:14px;border-radius:50%;border:1.5px solid #7E8E86;background:transparent;padding:0}
+  .dots button[aria-current="true"]{background:var(--accent-deep);border-color:var(--accent-deep)}
+  .hint{font-family:var(--mono);font-size:11px;color:var(--steel);margin-top:14px;line-height:1.7}
+  @media (max-width:1270px){.notep{position:static;flex:1 1 100%;max-width:560px}}
+
+  .notecard .fld.vs{border-left:3px solid var(--amber);background:#EFE9D6;padding:9px 11px;margin-left:-11px}
+  .sm{font-size:11px;color:var(--d-soft)}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <span class="brand">INSPECTOR<em>.</em></span>
+  <span class="sub">Rural housing · block inspector · walkthrough mockup</span>
+  <span class="spacer"></span>
+  <a href="index.html">← Back to overview</a>
+  <a href="05-housing-household-walkthrough.html">Household walkthrough →</a>
+</div>
+
+<div class="stage">
+<div class="winwrap"><div class="win">
+  <div class="winbar"><div class="dots3"><i></i><i></i><i></i></div><div class="url">inspector.example — Rural housing · Devgarh block (fictional data)</div></div>
+  <div class="winbody">
+
+  <!-- D1 VISIT LIST -->
+  <section class="scene" data-id="visits">
+    <div class="dh"><h1>Visit list — Devgarh block</h1><div class="sub">Built from household submissions. Every item is unverified until someone has been to the house.</div></div>
+    <div class="kpis">
+      <div class="kpi"><div class="kl">Houses under construction</div><div class="kv2">412</div><div class="kn">across 38 villages</div></div>
+      <div class="kpi"><div class="kl">Households asking for help</div><div class="kv2">9</div><div class="kn">6 about their builder</div></div>
+      <div class="kpi"><div class="kl">Records to confirm</div><div class="kv2">14</div><div class="kn">6 with an instalment waiting</div></div>
+      <div class="kpi"><div class="kl">Median wait for a visit</div><div class="kv2">4 days</div><div class="kn">target: within 7</div></div>
+    </div>
+    <div class="cols">
+      <div class="panel" style="margin-bottom:0">
+        <h2>Household asked for help</h2>
+        <div class="pn">Support visits. Nothing here is a finding against anyone.</div>
+        <table>
+          <tr><td><b>Sunita Devi</b> · Bhairavpur<br><span class="sm">Builder's material prices above typical</span></td><td class="num"><span class="chip ok">Builder</span></td></tr>
+          <tr><td><b>Kamla Bai</b> · Semri<br><span class="sm">Builder left after an advance; stalled at plinth</span></td><td class="num"><span class="chip ok">Builder</span></td></tr>
+          <tr><td><b>Phoolwati</b> · Ghatpur<br><span class="sm">Crack above a window; unsure what to do</span></td><td class="num"><span class="chip ok">Quality</span></td></tr>
+          <tr><td class="sm">… 6 more</td><td></td></tr>
+        </table>
+      </div>
+      <div class="panel adv pulse" style="margin-bottom:0">
+        <h2>Record needs confirming</h2>
+        <div class="pn">Something in the record could not be confirmed from photos. Ranked by instalment waiting.</div>
+        <table>
+          <tr class="hot" data-adv style="cursor:pointer"><td><b>Sunita Devi</b> · Bhairavpur<br><span class="sm">Lintel photo located 140 m from the plot · GPS weak</span></td><td class="num"><span class="chip warn">₹ waiting</span></td></tr>
+          <tr><td><b>Two houses</b> · Kanakpur<br><span class="sm">Roof photos of two beneficiaries show one house</span></td><td class="num"><span class="chip warn">₹ waiting</span></td></tr>
+          <tr><td><b>Ram Dulari</b> · Semri<br><span class="sm">Plinth and roof photos one day apart</span></td><td class="num"><span class="chip warn">₹ waiting</span></td></tr>
+          <tr><td class="sm">… 11 more</td><td></td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- D2 CLEARED -->
+  <section class="scene" data-id="cleared">
+    <div class="dh"><h1>Visit · Sunita Devi, Bhairavpur</h1><div class="sub">Two reasons on one visit: location to confirm, and a request for help with her builder</div></div>
+    <div class="cols">
+      <div class="panel" style="margin-bottom:0">
+        <h2>1 · Location — confirmed on site</h2>
+        <div class="ev-ph"><svg viewBox="0 0 320 240" preserveAspectRatio="xMidYMid meet"><use href="#sc-h-lintel"/></svg></div>
+        <div class="meta-mono">26 NOV 2026 10:40 · inspector's own photo · GPS ±4 m · on the sanctioned plot</div>
+        <div class="kv" style="margin-top:6px"><span>Household's photo, 24 Nov</span><b>140 m off · GPS ±90 m</b></div>
+        <div class="kv"><span>Same house in both photos</span><b style="color:#1E7B3C">Yes ✓</b></div>
+        <div class="kv"><span>Lintel cast on all walls</span><b style="color:#1E7B3C">Yes ✓</b></div>
+        <div class="kv"><span>Outcome</span><b style="color:#1E7B3C">Cleared · instalment released</b></div>
+      </div>
+      <div class="panel" style="margin-bottom:0">
+        <h2>2 · Help with her builder</h2>
+        <div class="kv"><span>Asked for materials</span><b>₹46,400</b></div>
+        <div class="kv"><span>Typical for this design here</span><b>₹30,000–35,000</b></div>
+        <div class="kv"><span>Cement on site, counted</span><b>31 bags of 45 charged</b></div>
+        <div class="kv"><span>Shop receipt</span><b>None shown</b></div>
+        <div class="kv"><span>Quality at lintel</span><b>Band gap found and fixed before casting</b></div>
+        <div class="actions">
+          <button class="abtn primary">Agree corrected bill with both</button>
+          <button class="abtn">Note for mason follow-up</button>
+        </div>
+        <div class="meta-mono">Actions illustrative. The household chose to ask; the builder was not told who raised it.</div>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:12px"><h2>What the system learns</h2>
+      <div class="pn" style="margin-bottom:0">This flag was a false alarm caused by weak GPS under tree cover. It is logged as such, and the location rule's false-alarm rate for this village is updated. The household waited two days and was never told anything was wrong with her claim.</div>
+    </div>
+    <button class="abtn adv pulse" data-adv style="align-self:flex-end">Next visit →</button>
+  </section>
+
+  <!-- D3 CONFIRMED -->
+  <section class="scene" data-id="confirmed">
+    <div class="dh"><h1>Visit · two houses, Kanakpur</h1><div class="sub">Roof-stage photos for two beneficiaries appear to show the same house</div></div>
+    <div class="cols">
+      <div class="panel" style="margin-bottom:0">
+        <h2>House A · Meera Devi — as recorded and as found</h2>
+        <div class="ev-ph" style="height:150px"><svg viewBox="0 0 320 240" preserveAspectRatio="xMidYMid meet"><use href="#sc-h-roof"/></svg></div>
+        <div class="meta-mono">Record: roof cast, 18 Nov · Visit 26 Nov: roof cast ✓</div>
+        <div class="kv" style="margin-top:6px"><span>Outcome</span><b style="color:#1E7B3C">Record correct</b></div>
+      </div>
+      <div class="panel" style="margin-bottom:0">
+        <h2>House B · Kamla Bai — as recorded and as found</h2>
+        <div class="ev-ph" style="height:150px"><svg viewBox="0 0 320 240" preserveAspectRatio="xMidYMid meet"><use href="#sc-h-plinth"/></svg></div>
+        <div class="meta-mono">Record: roof cast, 18 Nov (photo of House A) · Visit 26 Nov: plinth only</div>
+        <div class="kv" style="margin-top:6px"><span>Outcome</span><b style="color:#9B1C12">Record wrong · stage is plinth</b></div>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:12px">
+      <h2>Who this points to</h2>
+      <div class="kv"><span>Both roof photos uploaded from</span><b>One field login, 6 minutes apart</b></div>
+      <div class="kv"><span>Kamla Bai's own phone</span><b>No uploads since the plinth photo</b></div>
+      <div class="kv"><span>What she told the inspector</span><b>Builder left after a ₹15,000 advance</b></div>
+      <div class="actions">
+        <button class="abtn primary">Correct House B to plinth</button>
+        <button class="abtn">Refer the uploads to the district</button>
+        <button class="abtn">Open a support case for Kamla Bai</button>
+      </div>
+      <div class="meta-mono">Actions illustrative. Nothing is recovered from the household on the strength of a photo match; the visit is the finding.</div>
+    </div>
+    <button class="abtn adv pulse" data-adv style="align-self:flex-end">Builders in this block →</button>
+  </section>
+
+  <!-- D4 BUILDERS -->
+  <section class="scene" data-id="builders">
+    <div class="dh"><h1>Builders in Devgarh block</h1><div class="sub">From deals, prices and quality checks that households logged · shown only where a builder works on 5 or more houses</div></div>
+    <div class="panel adv pulse">
+      <table>
+        <tr><th>Builder</th><th class="num">Houses</th><th class="num">Material prices vs typical</th><th class="num">Advances beyond the deal</th><th>Recurring quality issue</th><th class="num">Fixed before casting</th></tr>
+        <tr class="hot"><td><b>Ramesh Kumar</b></td><td class="num">7</td><td class="num bad">+28% on 5 houses</td><td class="num">3</td><td>Lintel band broken at openings (4)</td><td class="num okc">4 of 4</td></tr>
+        <tr><td>Shyam Lal</td><td class="num">9</td><td class="num">within range</td><td class="num">0</td><td>—</td><td class="num">—</td></tr>
+        <tr><td>Imran Khan</td><td class="num">6</td><td class="num">within range</td><td class="num">1</td><td>Walls not watered (3)</td><td class="num">2 of 3</td></tr>
+        <tr class="hot"><td><b>Builder for Kamla Bai</b> · name not confirmed</td><td class="num">5</td><td class="num">not logged</td><td class="num bad">4</td><td>3 houses stalled at plinth</td><td class="num">—</td></tr>
+      </table>
+    </div>
+    <div class="cols">
+      <div class="panel" style="margin-bottom:0"><h2>What an inspector does with this</h2>
+        <div class="pn" style="margin-bottom:0">Ramesh fixes what he is shown but charges high: a conversation about receipts, and a refresher on bands at openings. The unnamed builder is the urgent one: three stalled households need help finishing, before the question of the advances.</div>
+      </div>
+      <div class="panel" style="margin-bottom:0"><h2>Limits of this table</h2>
+        <div class="pn" style="margin-bottom:0">Prices are what households reported, against an illustrative local range. A pattern is a reason to visit and talk, not a finding. Builders see their own row.</div>
+      </div>
+    </div>
+    <button class="abtn adv pulse" data-adv style="margin-top:12px;align-self:flex-end">Stages and instalments →</button>
+  </section>
+
+  <!-- D5 STAGES -->
+  <section class="scene" data-id="stages">
+    <div class="dh"><h1>Stages recorded vs confirmed</h1><div class="sub">Devgarh block, this quarter · "confirmed" = consistent photos from the household, or a visit</div></div>
+    <div class="panel adv pulse">
+      <table>
+        <tr><th>Stage</th><th class="num">Recorded</th><th class="num">Confirmed by photos</th><th class="num">Confirmed by visit</th><th class="num">Awaiting visit</th><th class="num">Record corrected</th></tr>
+        <tr><td>Plinth</td><td class="num">138</td><td class="num">121</td><td class="num">14</td><td class="num">3</td><td class="num">0</td></tr>
+        <tr><td>Lintel</td><td class="num">96</td><td class="num">80</td><td class="num">11</td><td class="num">5</td><td class="num">0</td></tr>
+        <tr><td>Roof</td><td class="num">74</td><td class="num">58</td><td class="num">10</td><td class="num">4</td><td class="num bad">2</td></tr>
+        <tr><td>Finished</td><td class="num">41</td><td class="num">29</td><td class="num">9</td><td class="num">2</td><td class="num bad">1</td></tr>
+      </table>
+    </div>
+    <div class="cols">
+      <div class="panel" style="margin-bottom:0">
+        <h2>Why visits were raised</h2>
+        <div class="sevbar"><span class="lab" style="width:150px">Household asked for help</span><div class="tr2"><i style="width:39%;background:#2E8A72"></i></div><span>24</span></div>
+        <div class="sevbar"><span class="lab" style="width:150px">Location not confirmed</span><div class="tr2"><i style="width:29%;background:#C98D00"></i></div><span>18</span></div>
+        <div class="sevbar"><span class="lab" style="width:150px">Stage timing unlikely</span><div class="tr2"><i style="width:15%;background:#C98D00"></i></div><span>9</span></div>
+        <div class="sevbar"><span class="lab" style="width:150px">Same house, two records</span><div class="tr2"><i style="width:6%;background:#B3261E"></i></div><span>4</span></div>
+        <div class="sevbar"><span class="lab" style="width:150px">Random check</span><div class="tr2"><i style="width:11%;background:#7C8B96"></i></div><span>7</span></div>
+      </div>
+      <div class="panel" style="margin-bottom:0">
+        <h2>How the visits turned out</h2>
+        <div class="kv"><span>Record confirmed as correct</span><b>31 of 38 completed checks</b></div>
+        <div class="kv"><span>Record corrected</span><b>3</b></div>
+        <div class="kv"><span>Household needed support, record fine</span><b>4</b></div>
+        <div class="kv"><span>Instalments held over 7 days</span><b>1</b></div>
+        <div class="pn" style="margin:8px 0 0">Most flags clear. That is the reason no flag acts on a household until someone has been there.</div>
+      </div>
+    </div>
+    <button class="abtn adv pulse" data-adv style="margin-top:12px;align-self:flex-end">Finish →</button>
+  </section>
+
+  <!-- D6 END -->
+  <section class="scene" data-id="end">
+    <div class="endwrap">
+      <h1>Visits go where they are needed.</h1>
+      <p>Households check their own houses as they build and ask for help when they need it. What the photos cannot confirm becomes a visit, and nothing is held against a household until someone has been there. The inspector's time goes to stalled houses, overcharging builders and records that are wrong — not to a random tenth.</p>
+      <p style="font-family:var(--mono);font-size:10.5px">Comparisons with the existing system rest on public information and may understate it · all names, places and figures fictional</p>
+      <a class="abtn primary" href="05-housing-household-walkthrough.html" style="text-decoration:none">Replay the household walkthrough</a>
+      <button class="abtn adv pulse" data-adv>Restart this one ↺</button>
+    </div>
+  </section>
+
+  </div>
+</div></div>
+
+<aside class="notep" aria-live="polite">
+  <div class="notecard">
+    <div class="k" id="n-k">SCENE 1</div>
+    <h3 id="n-title">—</h3>
+    <div class="fld"><b>What's happening</b><p id="n-what">—</p></div>
+    <div class="fld"><b>Why it's designed this way</b><p id="n-why">—</p></div>
+    <div class="fld vs"><b>Beyond the existing system</b><p id="n-agent">—</p></div>
+    <div class="navrow">
+      <button id="prev">← BACK</button>
+      <span class="cnt" id="n-count">1 / 6</span>
+      <button id="next">NEXT →</button>
+    </div>
+    <div class="dots" id="dots" role="tablist" aria-label="Scenes"></div>
+  </div>
+  <p class="hint">Tap the glowing element — or use NEXT / arrow keys. Comparisons with the existing system (AwaasSoft, AwaasApp and block inspections) rest on public documents only and may understate what is already done. Who holds the inspector role in a given state is left open.</p>
+</aside>
+</div>
+
+<svg width="0" height="0" style="position:absolute">
+<defs>
+<symbol id="sc-h-lintel" viewBox="0 0 320 240">
+  <rect width="320" height="240" fill="#33434A"/>
+  <rect y="176" width="320" height="64" fill="#4A4238"/>
+  <rect x="52" y="168" width="216" height="14" fill="#6E7F8A"/>
+  <rect x="60" y="84" width="200" height="86" fill="#8C5A44"/>
+  <g stroke="#6F4534" stroke-width="1"><line x1="60" y1="98" x2="260" y2="98"/><line x1="60" y1="112" x2="260" y2="112"/><line x1="60" y1="126" x2="260" y2="126"/><line x1="60" y1="140" x2="260" y2="140"/><line x1="60" y1="154" x2="260" y2="154"/></g>
+  <rect x="140" y="106" width="38" height="64" fill="#33434A"/>
+  <rect x="84" y="112" width="32" height="28" fill="#33434A"/>
+  <rect x="204" y="112" width="32" height="28" fill="#33434A"/>
+  <rect x="58" y="74" width="204" height="12" fill="#A9B4BA" stroke="#6E7F8A"/>
+  <circle cx="34" cy="96" r="20" fill="#2A3940"/><rect x="31" y="112" width="6" height="64" fill="#2A3940"/>
+  <circle cx="292" cy="88" r="24" fill="#2A3940"/><rect x="289" y="108" width="6" height="68" fill="#2A3940"/>
+  <text x="112" y="66" font-family="Arial" font-size="9" fill="#D6DEE2">LINTEL BAND CAST</text>
+</symbol>
+<symbol id="sc-h-roof" viewBox="0 0 320 240">
+  <rect width="320" height="240" fill="#33434A"/>
+  <rect y="186" width="320" height="54" fill="#4A4238"/>
+  <rect x="52" y="178" width="216" height="12" fill="#6E7F8A"/>
+  <rect x="60" y="74" width="200" height="106" fill="#8C5A44"/>
+  <rect x="140" y="112" width="38" height="68" fill="#33434A"/>
+  <rect x="84" y="112" width="32" height="28" fill="#33434A"/>
+  <rect x="204" y="112" width="32" height="28" fill="#33434A"/>
+  <rect x="58" y="96" width="204" height="8" fill="#A9B4BA"/>
+  <rect x="48" y="58" width="224" height="18" fill="#B9C3C8" stroke="#6E7F8A"/>
+  <text x="124" y="50" font-family="Arial" font-size="9" fill="#D6DEE2">ROOF SLAB CAST</text>
+</symbol>
+<symbol id="sc-h-plinth" viewBox="0 0 320 240">
+  <rect width="320" height="240" fill="#33434A"/>
+  <rect y="176" width="320" height="64" fill="#4A4238"/>
+  <rect x="52" y="160" width="216" height="22" fill="#6E7F8A" stroke="#55646E"/>
+  <rect x="60" y="148" width="60" height="12" fill="#8C5A44"/>
+  <g fill="#5E7F4A"><path d="M90 160 l-4 -16 l4 6 l3 -10 l2 12 l5 -8 l-3 16z"/><path d="M190 160 l-4 -14 l4 5 l3 -11 l2 12 l5 -7 l-3 15z"/><path d="M236 160 l-3 -12 l3 4 l3 -9 l2 10 l4 -6 l-3 13z"/></g>
+  <rect x="270" y="150" width="30" height="26" fill="#7C8B96"/>
+  <text x="96" y="130" font-family="Arial" font-size="9" fill="#E8B6A8">PLINTH ONLY · WEEDS GROWING</text>
+</symbol>
+</defs>
+</svg>
+
+<script>
+const NOTES={
+ visits:{t:"Two lists, kept apart",
+  w:"The block inspector's desk. On the left, households who asked for help. On the right, records the photos could not confirm, ranked by whether an instalment is waiting. Sunita Devi appears on both.",
+  y:"A household that needs help and a record that looks wrong are different things, and mixing them teaches households not to ask. Both lists say what they are. Wait time is a headline number because a held instalment costs a poor household dearly.",
+  a:"Publicly, block officers are to inspect about 10% of houses at each stage and district officers 2%. This replaces a share of random visits with visits raised by households and by gaps in the evidence. Risk-based selection may already exist in ways not publicly described."},
+ cleared:{t:"Most flags clear",
+  w:"The inspector stands at Sunita's house. A good GPS fix shows it is on the sanctioned plot; the flag was weak signal under trees. The instalment is released. On the same visit, the inspector counts cement bags and helps settle the builder's bill.",
+  y:"The flag was honest and the household was honest. Because nothing acted on the flag until the visit, the false alarm cost two days and no distress. The outcome is fed back so the rule that raised it gets better.",
+  a:"Geo-tag checks are part of the existing system, and public audits have found geo-tags far from real sites. Added here: the flag stays 'unverified' until a visit, false alarms are counted, and the visit doubles as support on the builder's prices."},
+ confirmed:{t:"When the record is wrong, ask who made it",
+  w:"Two beneficiaries' roof photos show one house. On site, House A has its roof. House B is at plinth, with weeds. Both roof photos came from one field login, minutes apart; Kamla Bai's own phone sent nothing. Her builder left with her advance.",
+  y:"A false record is not the same as a dishonest household. The upload trail points away from her, and she is the one left without a house. The record is corrected, the uploads go to the district, and she gets a support case.",
+  a:"Public audit reports describe completion photos uploaded a day after plinth photos and houses shown complete that were not. Matching photos across beneficiaries, and separating who uploaded from who benefits, is what this adds — as far as public descriptions show."},
+ builders:{t:"The builders behind the houses",
+  w:"What households logged, grouped by builder: prices against the local range, advances taken beyond the deal, recurring defects and whether they were fixed. Ramesh charges high but fixes what he is shown. Another builder has three houses stalled at plinth.",
+  y:"One household cannot see that their builder overcharges everyone. The block can. Patterns turn into a conversation, a refresher for a mason, or urgent help for stalled households — with the limits of self-reported prices stated on the screen.",
+  a:"The framework calls for trained masons mapped to beneficiaries on AwaasSoft. We found no public description of tracking builders' prices, advances or defect patterns across households."},
+ stages:{t:"Recorded versus confirmed",
+  w:"For each stage: how many were recorded, how many the household's photos confirm, how many a visit confirmed, how many wait, and how many records were corrected. Below, why visits were raised and how they turned out.",
+  y:"This is the programme's view of its own evidence. It shows the correction rate and the false-alarm rate side by side, so the checks can be judged as well as the households.",
+  a:"AwaasSoft reports stage progress and instalments. A count of how each stage was confirmed, and of how often flags turn out wrong, is an addition — again, as far as public material shows."},
+ end:{t:"The claim this mockup makes",
+  w:"Households check as they build; unclear evidence becomes a visit; the inspector's time goes to where it helps most.",
+  y:"The same record serves three purposes: a better house for the family, a fair deal with the builder, and a programme that can trust its own stage data.",
+  a:"Open questions for a real programme: who holds the inspector role, where reference prices come from, how long an instalment may wait on a visit, and how much of this the existing system already does."}
+};
+
+const strip=document.querySelector('.winbody');
+const scenes=[...strip.querySelectorAll('.scene')];
+let idx=0;
+const $=id=>document.getElementById(id);
+function render(){
+  scenes.forEach(s=>s.classList.remove('active'));
+  const cur=scenes[idx];cur.classList.add('active');
+  const n=NOTES[cur.dataset.id]||{};
+  $('n-k').textContent=`SCENE ${idx+1}`;
+  $('n-title').textContent=n.t||'';
+  $('n-what').textContent=n.w||'';
+  $('n-why').textContent=n.y||'';
+  $('n-agent').textContent=n.a||'';
+  $('n-count').textContent=`${idx+1} / ${scenes.length}`;
+  $('prev').disabled=idx===0;
+  $('next').textContent=idx===scenes.length-1?'RESTART ↺':'NEXT →';
+  const dots=$('dots');dots.innerHTML='';
+  scenes.forEach((s,i)=>{const b=document.createElement('button');
+    b.title=(NOTES[s.dataset.id]||{}).t||s.dataset.id;
+    b.setAttribute('aria-current',i===idx?'true':'false');
+    b.setAttribute('aria-label',`Scene ${i+1}: ${b.title}`);
+    b.onclick=()=>{idx=i;render()};dots.appendChild(b);});
+}
+function step(d){idx=(idx+d+scenes.length)%scenes.length;render();}
+$('prev').onclick=()=>step(-1);
+$('next').onclick=()=>step(1);
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1);});
+strip.addEventListener('click',e=>{if(e.target.closest('[data-adv]'))step(1);});
+render();
+</script>
+</body>
+</html>
