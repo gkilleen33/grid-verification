@@ -152,6 +152,19 @@
   .st.done i{background:var(--ok-bg);color:var(--ok-ink)}
   .st.now i{background:var(--p-brand);color:#fff;box-shadow:0 0 0 3px #CFE5DB}
   .st.now{color:var(--p-ink)}
+  /* stage map */
+  .tag{display:inline-block;font-size:9px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:1px 5px;border-radius:5px;border:1px solid;white-space:nowrap;background:#fff}
+  .tag.photo{color:#1C4E68;border-color:#9DB9C9} .tag.count{color:#14574B;border-color:#9CC7B7} .tag.test{color:#7A4A0C;border-color:#DDB98A}
+  .sg{background:#fff;border:1px solid var(--p-line);border-radius:12px;padding:7px 10px;margin-bottom:7px}
+  .sg.now{border-color:var(--p-brand2);box-shadow:0 0 0 2px #CFE5DB}
+  .sg-h{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:800;margin-bottom:2px}
+  .ck{display:flex;align-items:center;gap:7px;font-size:11.5px;padding:2px 0;line-height:1.3}
+  .ck .grow{flex:1;min-width:0}
+  .ck .res{font-size:10.5px;color:var(--ok-ink);font-weight:700;white-space:nowrap}
+  .ck .res.w{color:#8A5A00}
+  .kv.sub2 span{padding-left:10px;color:var(--p-soft)}
+  .tight .kv{padding:5px 0;font-size:12px}
+  .tight .seclabel{margin-bottom:3px}
 </style>
 </head>
 <body>
@@ -161,6 +174,7 @@
   <span class="sub">Rural housing · beneficiary household · walkthrough mockup</span>
   <span class="spacer"></span>
   <a href="index.html">← Back to overview</a>
+  <a href="07-housing-mason-walkthrough.html">Mason walkthrough</a>
   <a href="06-housing-inspector-walkthrough.html">Inspector walkthrough →</a>
 </div>
 
@@ -178,7 +192,7 @@
     <div class="card">
       <div class="seclabel">The existing app does — as publicly described</div>
       <div class="row"><div class="grow"><div class="ttl">Stage photos</div><div class="meta">Geo-tagged, time-stamped photos at set construction stages, which release each instalment</div></div></div>
-      <div class="row"><div class="grow"><div class="ttl">Photo checks</div><div class="meta">Automated checks on completion photos for roof, walls and doors; a fraud-detection model</div></div></div>
+      <div class="row"><div class="grow"><div class="ttl">AI checks</div><div class="meta">Identifies house features such as walls, roof, door and window in completion photos and recommends a final photo; a model to flag possible malpractice; face authentication</div></div></div>
     </div>
     <div class="card" style="border-color:#BFD8CD;background:#F3FAF6">
       <div class="seclabel">This concept adds — for the household</div>
@@ -236,6 +250,8 @@
       <div class="kv"><span>Builder (mason)</span><b>Ramesh Kumar</b></div>
       <div class="kv"><span>He provides</span><b>Labour and tools</b></div>
       <div class="kv"><span>You buy</span><b>Materials, through him</b></div>
+      <div class="kv sub2"><span>On credit from</span><b>Shree Traders, Devgarh</b></div>
+      <div class="kv sub2"><span>Owed to the shop now</span><b>₹8,000 · updated 18 Nov</b></div>
       <div class="kv"><span>Design</span><b>Type B · 25 sq m with kitchen</b></div>
     </div>
     <div class="card">
@@ -245,7 +261,42 @@
       <div class="kv"><span>After roof</span><b>₹12,000</b></div>
       <div class="kv"><span>When finished</span><b>₹6,000</b></div>
     </div>
+    <div class="card" style="border-color:#BFD8CD;background:#F3FAF6;padding:9px 12px">
+      <span class="chip ok">Ramesh confirmed on his own phone · 14 Oct</span>
+      <div class="note" style="margin-top:5px">The same deal is on his app. <a href="07-housing-mason-walkthrough.html" style="color:var(--p-brand)">See the mason's side →</a></div>
+    </div>
     <div class="note" style="margin-bottom:8px">Paying after each stage, not before, is what keeps a builder on the job. The app reminds you of this deal whenever money is asked for.</div>
+    <button class="btn adv pulse" data-adv>Checks at every stage</button>
+  </div>
+</section>
+
+<!-- S4 STAGE MAP -->
+<section class="scene" data-id="stages">
+  <div class="sb"><span>08:14</span><span class="r"><span class="cell">4G</span><span class="batt"></span></span></div>
+  <div class="ah"><button class="back">‹</button><div class="t">Checks at every stage<small>Type B design · from foundation to finished</small></div><span class="step">1–5</span></div>
+  <div class="body">
+    <p class="note" style="margin:0 2px 7px">A few checks at each stage. Each is a <span class="tag photo">Photo</span>, a <span class="tag count">Count</span> or a simple <span class="tag test">Test</span>.</p>
+    <div class="sg"><div class="sg-h"><span>1 · Foundation</span><span class="chip ok">Done 24 Oct</span></div>
+      <div class="ck"><span class="tag test">Test</span><span class="grow">Trench depth against a marked stick</span><span class="res">✓ deep enough</span></div>
+      <div class="ck"><span class="tag photo">Photo</span><span class="grow">Cement bag: grade and date</span><span class="res">✓</span></div>
+      <div class="ck"><span class="tag test">Test</span><span class="grow">Sand in a jar of water</span><span class="res">✓ thin silt</span></div></div>
+    <div class="sg"><div class="sg-h"><span>2 · Plinth</span><span class="chip ok">Done 02 Nov</span></div>
+      <div class="ck"><span class="tag photo">Photo</span><span class="grow">Plinth level all round</span><span class="res">✓</span></div>
+      <div class="ck"><span class="tag test">Test</span><span class="grow">Two bricks knocked and dropped</span><span class="res">✓ rang, held</span></div>
+      <div class="ck"><span class="tag count">Count</span><span class="grow">Days of watering</span><span class="res w">6 of 7</span></div></div>
+    <div class="sg now"><div class="sg-h"><span>3 · Lintel</span><span class="chip warn">Today</span></div>
+      <div class="ck"><span class="tag photo">Photo</span><span class="grow">Band unbroken over every opening</span></div>
+      <div class="ck"><span class="tag count">Count</span><span class="grow">Steel bars in the band</span></div>
+      <div class="ck"><span class="tag count">Count</span><span class="grow">Pans per bag on casting day</span></div></div>
+    <div class="sg"><div class="sg-h"><span>4 · Roof</span><span class="chip mut">Next</span></div>
+      <div class="ck"><span class="tag count">Count</span><span class="grow">Bars and spacing, marked stick</span></div>
+      <div class="ck"><span class="tag test">Test</span><span class="grow">Walls straight: string and stone</span></div>
+      <div class="ck"><span class="tag count">Count</span><span class="grow">7 days of watering after casting</span></div></div>
+    <div class="sg"><div class="sg-h"><span>5 · Finished</span><span class="chip mut">Later</span></div>
+      <div class="ck"><span class="tag photo">Photo</span><span class="grow">Plaster, inside and out</span></div>
+      <div class="ck"><span class="tag photo">Photo</span><span class="grow">Cooking space with smoke outlet</span></div>
+      <div class="ck"><span class="tag photo">Photo</span><span class="grow">Bathing area and toilet</span></div></div>
+    <div class="note" style="margin:2px 2px 8px">Every day: say "watered" morning and evening. Checks and tests illustrative, to be set with the state's engineers and design sheets.</div>
     <button class="btn adv pulse" data-adv>Check today's work</button>
   </div>
 </section>
@@ -267,8 +318,9 @@
     <div class="card" style="padding:2px 12px">
       <div class="row"><div class="grow"><div class="ttl">2 photos</div><div class="meta">The whole house from the front, then one corner of the band close up</div></div></div>
       <div class="row"><div class="grow"><div class="ttl">2 questions</div><div class="meta">How many bars you can count, and whether the walls were watered today</div></div></div>
+      <div class="row"><div class="grow"><div class="ttl">1 count on casting day</div><div class="meta">Pans of sand and of gravel for each bag of cement, said aloud</div></div></div>
     </div>
-    <div class="note" style="margin-bottom:8px">Checklist illustrative; it would follow the state's own design sheets.</div>
+    <div class="note" style="margin-bottom:8px">Checklist and test illustrative, to be set with the state's engineers and design sheets.</div>
     <button class="btn adv pulse" data-adv>Start</button>
   </div>
 </section>
@@ -319,6 +371,11 @@
         <span class="chip mut" style="padding:8px 16px;font-size:13px">Not sure</span>
       </div>
     </div>
+    <div class="card" style="padding:9px 12px">
+      <div style="display:flex;justify-content:space-between;align-items:center"><div class="h3" style="font-size:13.5px">On casting day: count the pans</div><span class="tag count">Count</span></div>
+      <div class="note" style="margin-top:3px">For each bag of cement, how many pans of sand and of gravel go in. Say the numbers aloud; the app will remind you.</div>
+      <div class="chiprow"><span class="chip ok">Reminder set</span></div>
+    </div>
     <button class="btn adv pulse" data-adv>See what the app found</button>
     <button class="btn sec">I can't check this one</button>
   </div>
@@ -360,7 +417,7 @@
       <div class="fl">What to say to your mason</div><p>"The design sheet shows four bars with ties. Please add the other two."</p></div>
     <div class="find minor"><span class="chip mut">Remember</span><h4>Water the walls morning and evening</h4>
       <div class="fl">Why it matters</div><p>Brickwork that dries too fast stays weak. Seven days of watering is enough.</p></div>
-    <div class="card"><div class="seclabel">Could not check</div><div class="note">The strength of the cement mix. A visiting engineer can look at this; it is noted as not checked, not as passed.</div></div>
+    <div class="card"><div class="seclabel">Could not check</div><div class="note">The strength of the concrete. Counting pans on casting day narrows this down, but does not prove it. A visiting engineer can look further; it is noted as not checked, not as passed.</div></div>
     <button class="btn adv pulse" data-adv>Builder and costs</button>
   </div>
 </section>
@@ -368,7 +425,7 @@
 <!-- S10 COSTS -->
 <section class="scene" data-id="costs">
   <div class="sb"><span>08:31</span><span class="r"><span class="cell">4G</span><span class="batt"></span></span></div>
-  <div class="ah"><button class="back">‹</button><div class="t">What the builder is asking<small>Materials for lintel and roof · told to the app 20 Nov</small></div><span class="step">₹</span></div>
+  <div class="ah"><button class="back">‹</button><div class="t">What the builder is asking<small>Materials for lintel and roof · Ramesh's quote, 19 Nov</small></div><span class="step">₹</span></div>
   <div class="body">
     <div class="card" style="border-color:#E8CF9A;background:#FFF9EA">
       <span class="chip warn">Higher than typical here</span>
@@ -437,7 +494,7 @@
       <div class="kv"><span>Before · this morning</span><b>photo kept</b></div>
       <div class="kv"><span>After · this afternoon</span><b>photo kept</b></div>
     </div>
-    <div class="note" style="margin-bottom:8px">Three days later the lintel is cast.</div>
+    <div class="note" style="margin-bottom:8px">Three days later the lintel is cast. Sunita counts 2 pans of sand and 4 of gravel per bag, as the sheet shows.</div>
     <button class="btn adv pulse" data-adv>Send my lintel stage photo</button>
   </div>
 </section>
@@ -471,16 +528,23 @@
   <div class="sb"><span>11:20</span><span class="r"><span class="cell">4G</span><span class="batt"></span></span></div>
   <div class="ah"><button class="back">‹</button><div class="t">Money in, money out<small>Your house · 27 Nov</small></div><span class="step">₹</span></div>
   <div class="body">
-    <div class="card" style="border-color:#BFD8CD;background:#F3FAF6">
-      <span class="chip ok">Instalment received</span>
-      <div class="h3" style="margin-top:7px">₹40,000 reached your account on 27 Nov</div>
-      <div class="note" style="margin-top:4px">The officer visited on 26 Nov and confirmed your plot.</div>
+    <div class="card" style="border-color:#BFD8CD;background:#F3FAF6;padding:9px 12px">
+      <span class="chip ok">Instalment received · 27 Nov</span>
+      <div class="note" style="margin-top:5px;color:var(--p-ink)">₹40,000 reached your account. The officer visited on 26 Nov and confirmed your plot.</div>
     </div>
-    <div class="card" style="padding:2px 12px">
-      <div class="kv"><span>Received from the scheme</span><b>₹80,000</b></div>
-      <div class="kv"><span>Spent on materials</span><b>₹64,300</b></div>
-      <div class="kv"><span>Paid to builder</span><b>₹14,000 of ₹38,000</b></div>
-      <div class="kv"><span>Due to builder now · lintel done</span><b>₹6,000</b></div>
+    <div class="card tight" style="padding:8px 12px">
+      <div class="seclabel">Money in</div>
+      <div class="kv"><span>From the scheme</span><b>₹80,000 of ₹1,20,000</b></div>
+      <div class="kv"><span>Wage days paid · rural jobs scheme</span><b>₹6,000</b></div>
+      <div class="kv"><span>Your own savings</span><b>₹2,300</b></div>
+      <div class="kv"><span>Borrowed from your brother · no interest</span><b>₹10,000</b></div>
+      <div class="seclabel" style="margin-top:8px">Money out</div>
+      <div class="kv"><span>Materials paid</span><b>₹44,300</b></div>
+      <div class="kv"><span>Builder paid</span><b>₹14,000 of ₹38,000</b></div>
+      <div class="kv"><span>In hand now</span><b>₹40,000</b></div>
+      <div class="seclabel" style="margin-top:8px">Still owed</div>
+      <div class="kv"><span>Shree Traders · materials on credit</span><b>₹20,000</b></div>
+      <div class="kv"><span>Builder now · lintel done</span><b>₹6,000</b></div>
     </div>
     <div class="card" style="border-color:#E8CF9A;background:#FFF9EA">
       <span class="chip warn">Before you pay</span>
@@ -488,6 +552,33 @@
       <div class="note" style="margin-top:4px">Your deal says ₹12,000 after the roof is cast. You have already paid ₹4,000 ahead. Paying after each stage keeps the work moving.</div>
       <button class="btn sec sm" style="margin-top:8px">🔊 Play the deal back</button>
     </div>
+    <button class="btn adv pulse" data-adv>The whole house</button>
+  </div>
+</section>
+
+<!-- S17 FORECAST -->
+<section class="scene" data-id="forecast">
+  <div class="sb"><span>11:21</span><span class="r"><span class="cell">4G</span><span class="batt"></span></span></div>
+  <div class="ah"><button class="back">‹</button><div class="t">The whole house<small>Forecast and what else you are owed</small></div><span class="step">₹</span></div>
+  <div class="body">
+    <div class="card" style="border-color:#E8CF9A;background:#FFF9EA">
+      <span class="chip warn">More than the grant</span>
+      <div class="h3" style="margin-top:7px">A Type B house usually costs about ₹1,80,000 here.</div>
+      <div class="note" style="margin-top:4px">The grant is ₹1,20,000. This is the gap to plan for, so it does not arrive as a surprise at the roof.</div>
+    </div>
+    <div class="card" style="padding:8px 12px">
+      <div class="kv"><span>Cost beyond the grant</span><b>₹60,000</b></div>
+      <div class="kv sub2"><span>Wage days, rural jobs scheme</span><b>− ₹22,500</b></div>
+      <div class="kv sub2"><span>Toilet grant</span><b>− ₹12,000</b></div>
+      <div class="kv"><span>Left to find, savings or borrowing</span><b style="color:#8A5A00">about ₹25,500</b></div>
+      <div class="note" style="margin-top:5px">Put in so far: ₹2,300 savings and ₹10,000 borrowed.</div>
+    </div>
+    <div class="seclabel">Your other entitlements</div>
+    <div class="card" style="padding:2px 12px">
+      <div class="row"><div class="grow"><div class="ttl">Wage days for building your own house</div><div class="meta">90 days under the rural jobs scheme · 24 paid, ₹6,000 so far</div></div><span class="chip ok">On track</span></div>
+      <div class="row"><div class="grow"><div class="ttl">Toilet grant</div><div class="meta">₹12,000 · applied 10 Nov at the panchayat</div></div><span class="chip warn">Awaiting sanction</span></div>
+    </div>
+    <div class="note" style="margin-bottom:8px">Forecast from what Type B houses in this block have cost. Amounts and rates illustrative.</div>
     <button class="btn adv pulse" data-adv>Finish</button>
   </div>
 </section>
@@ -497,9 +588,10 @@
   <div class="sb"><span>11:21</span><span class="r"><span class="cell">4G</span><span class="batt"></span></span></div>
   <div class="body" style="display:flex;flex-direction:column;justify-content:center;text-align:center;gap:14px">
     <div class="h-title" style="font-size:27px">That's the household loop<span style="color:#A3541A">.</span></div>
-    <p class="h-sub" style="max-width:270px;margin:0 auto">Record the deal → check the work before each stage → fix it while it is cheap → check what you are charged → send the stage photo → pay the builder by stage.</p>
-    <p class="h-sub" style="max-width:270px;margin:0 auto;font-weight:600;color:var(--p-brand)">Anything the app could not confirm went to a block inspector as a visit — that's the second walkthrough.</p>
-    <a class="btn" href="06-housing-inspector-walkthrough.html" style="text-decoration:none;max-width:260px;margin:6px auto 0">Open the inspector walkthrough →</a>
+    <p class="h-sub" style="max-width:270px;margin:0 auto">Record the deal → check the work at every stage → fix it while it is cheap → check what you are charged → send the stage photo → pay the builder by stage → plan for the gap.</p>
+    <p class="h-sub" style="max-width:270px;margin:0 auto;font-weight:600;color:var(--p-brand)">Ramesh saw the same deal, findings and prices on his own phone. Anything the app could not confirm went to a block inspector as a visit.</p>
+    <a class="btn" href="07-housing-mason-walkthrough.html" style="text-decoration:none;max-width:260px;margin:6px auto 0">Open the mason walkthrough →</a>
+    <a class="btn" href="06-housing-inspector-walkthrough.html" style="text-decoration:none;max-width:260px;margin:0 auto">Open the inspector walkthrough →</a>
     <button class="btn sec adv pulse" data-adv style="max-width:260px;margin:0 auto">Restart ↺</button>
   </div>
 </section>
@@ -516,12 +608,12 @@
     <div class="fld vs"><b>Beyond the existing app</b><p id="n-agent">—</p></div>
     <div class="navrow">
       <button id="prev">← BACK</button>
-      <span class="cnt" id="n-count">1 / 16</span>
+      <span class="cnt" id="n-count">1 / 18</span>
       <button id="next">NEXT →</button>
     </div>
     <div class="dots" id="dots" role="tablist" aria-label="Scenes"></div>
   </div>
-  <p class="hint">Tap the glowing element on the phone to act as the household — or use NEXT / arrow keys. Comparisons with the existing app (AwaasApp) rest on public documents only and may understate what it already does. The app would be voice-first in the household's language; it is shown in English here. All data is fictional.</p>
+  <p class="hint">Tap the glowing element on the phone to act as the household — or use NEXT / arrow keys. Comparisons with the existing app (AwaasApp) rest on public documents only and may understate what it already does. The app would be voice-first in the household's language; it is shown in English here. All data is fictional. Sources: <a href="08-housing-evidence.html" style="color:inherit">evidence page</a>.</p>
 </aside>
 </div>
 
@@ -576,19 +668,23 @@ const NOTES={
  intro:{t:"Extending what households already use",
   w:"The opening screen states the pitch plainly: the existing app collects stage photos to release instalments; this concept keeps that and adds help for the household that is building.",
   y:"The household is the client of the build, not a contractor under audit. They hire a mason, often with no building experience of their own, and bear the cost of bad work. The app's first job is to help them get a sound house.",
-  a:"Publicly, AwaasApp is described as capturing geo-tagged, time-stamped stage photos, with automated checks on completion photos and a fraud-detection model. We found no public description of construction guidance, builder supervision or cost checks. That is a statement about public documents, not about the system."},
+  a:"Publicly, AwaasApp captures geo-tagged, time-stamped stage photos. A 2025 government release describes a module that identifies house attributes in completion photos and recommends a final photo, an AI/ML model to flag possible malpractice, and AI face authentication. We found no public description of construction guidance, builder supervision or cost checks. That is a statement about public documents, not about the system. Sources for every claim in these notes are on the evidence page."},
  home:{t:"One house, five stages",
   w:"Sunita opens the app. It shows where her house stands, what to do today, and her money: what has arrived, what comes next, and what she has paid her builder.",
-  y:"The household's questions are simple — what now, and where is my money. Everything else sits behind those. The language chip stands in for a voice-first interface; many users will not read English or type.",
+  y:"The household's questions are simple — what now, and where is my money. Everything else sits behind those. The language chip stands in for a voice-first interface: in one five-state evaluation sample, 68% to 82% of beneficiary respondents in Uttar Pradesh, Madhya Pradesh and Rajasthan were illiterate.",
   a:"The stage tracker and instalment status mirror what the existing system already holds. The 'do this today' card and the builder line are new."},
  deal:{t:"The deal, on record",
-  w:"When she hired Ramesh, Sunita spoke the terms into the app: who buys what, the total for labour, and payment after each stage. The app read it back and saved it.",
-  y:"Most of these agreements are verbal, which is where disputes and overcharging start. A recorded deal with stage-wise payment gives the household something to point to, and protects an honest builder too.",
-  a:"The framework maps a trained mason to each beneficiary, but public material does not describe recording the household's terms with their builder. Scheme rules bar the state from engaging contractors; households hiring a mason is normal and expected."},
+  w:"When she hired Ramesh, Sunita spoke the terms into the app: who buys what, the total for labour, and payment after each stage. The app read it back and saved it. Ramesh confirmed the same deal on his own phone. Materials come through him on credit from a local shop, and the app keeps track of what is owed.",
+  y:"Most of these agreements are verbal, which is where disputes and overcharging start. A recorded deal with stage-wise payment gives the household something to point to, and protects an honest builder too. Credit is recorded because a debt to the shop is the household's debt, whoever placed the order.",
+  a:"The framework says the house is built by the beneficiary or under their supervision, and the State must not engage a contractor, so households hiring a mason is normal. The framework calls for a trained mason for each beneficiary; the Uttar Pradesh audit is reported (secondary source) to have found masons were not mapped to individual houses. We found no standard household-mason contract in public sources. A 2018 study found 54% of households who added their own funds borrowed from building-material suppliers."},
+ stages:{t:"Checks at every stage",
+  w:"The whole build on one screen: five stages, two or three checks each, each tagged as a photo, a count or a simple test. Foundation and plinth are done, with their results. Lintel is today. The finished stage checks plaster, a cooking space, and a bathing area with a toilet.",
+  y:"The walkthrough shows one stage in depth, but the checks run from the trench to the last coat of plaster. Most inputs are not photos: a marked stick, pans counted, sand in a jar, bricks knocked together, watering logged by voice. A short list per stage keeps the 'three checks, not thirty' rule.",
+  a:"The Uttar Pradesh audit reports that 74% lacked wall plaster, 54% a hygienic cooking place and 58% a bathing area. Hence the finished-stage checks. The existing stage photos record that a stage was reached; checks at each stage on how it was built are an addition. All checks and tests are illustrative, to be set with the state's engineers and design sheets."},
  guide:{t:"Guidance before the stage, not after",
-  w:"Before the lintel is cast, the app sets out three things to check with the mason and what it needs: two photos and two answers.",
-  y:"A stage photo taken after the concrete is poured can only record a mistake. The same visit a few days earlier can prevent it. Three checks, not thirty: a household will do a short list.",
-  a:"The existing stage photo documents a completed stage for payment. This adds a pre-stage check aimed at quality. The checklist here is illustrative and would follow each state's design sheets."},
+  w:"Before the lintel is cast, the app sets out three things to check with the mason and what it needs: two photos, two answers, and one count on casting day.",
+  y:"A stage photo taken after the concrete is poured can only record a mistake. The same visit a few days earlier can prevent it. Three checks, not thirty: a household will do a short list. The one simple test added here, counting pans per bag, is something she can do while standing beside the mixer.",
+  a:"The existing stage photo documents a completed stage for payment. This adds a pre-stage check aimed at quality. The checklist and test are illustrative, to be set with the state's engineers and design sheets."},
  "cap-front":{t:"One photo, two uses",
   w:"The first photo is the whole house from the front, with a framing guide and one instruction.",
   y:"This is the same kind of photo the household already takes for the instalment. Reusing it means the quality check costs them almost nothing extra.",
@@ -596,11 +692,11 @@ const NOTES={
  "cap-band":{t:"The close-up that matters",
   w:"The second photo is a close view of the band above the back door, with the steel bars visible inside the mould.",
   y:"The app chooses the spot: openings are where bands are most often left broken. A guided close-up gives the model something it can actually judge.",
-  a:"We found no public description of close-up structural photos in the existing flow. Completion-photo checks are described as looking for roof, walls and doors."},
+  a:"We found no public description of close-up structural photos in the existing flow. The published AI module identifies attributes such as walls, roof, door and window in completion photos."},
  check:{t:"Two questions a household can answer",
-  w:"Sunita counts the steel bars and says whether the walls were watered. The app shows its own count beside hers.",
-  y:"Some things photos cannot prove, and the household is on site every day. The questions use counting and yes/no, not measurements that need tools or training. 'I can't check this one' is always available.",
-  a:"Household observations as structured inputs are an addition; the existing flow is described as photo-based."},
+  w:"Sunita counts the steel bars and says whether the walls were watered. The app shows its own count beside hers. It also sets a reminder to count pans of sand and gravel per bag when the band is cast.",
+  y:"Some things photos cannot prove, and the household is on site every day. The questions use counting and yes/no, not measurements that need tools or training. 'I can't check this one' is always available. A pan count narrows doubts about the mix; it does not prove the concrete's strength, and the app says so.",
+  a:"Household observations and simple tests as structured inputs are an addition; the existing flow is described as photo-based."},
  analyzing:{t:"An answer while the mason is still there",
   w:"The photos and answers go up. The steps are named: stage seen, same house as before, bars counted, design compared, location not confirmed.",
   y:"The result arrives in a minute, while the mason is on site and the mould is open. The weak location is recorded honestly instead of being guessed.",
@@ -608,15 +704,15 @@ const NOTES={
  result:{t:"What to fix, and what to say",
   w:"Two things to fix before casting and one reminder, each with what the app sees, why it matters and words to say to the mason, playable aloud. The app says clearly that none of this affects the instalment.",
   y:"A household facing a mason has little standing to argue technique. A spoken explanation the mason hears directly changes that. Separating quality advice from payment keeps people honest with the app.",
-  a:"This is the centre of the pitch: the same photos used for compliance are turned into advice for the household. Severity and wording are AI-generated against an illustrative checklist; what it could not check is listed as such."},
+  a:"This is the centre of the pitch: the same photos used for compliance are turned into advice for the household. Severity and wording are AI-generated against an illustrative checklist; what it could not check is listed as such. We found no measured data on structural quality in public sources, so the checks target known weak points, not measured failure rates."},
  costs:{t:"Is the builder's price fair?",
-  w:"Sunita told the app what Ramesh is asking for materials. The app compares quantities with her design and prices with the local range, line by line.",
+  w:"Ramesh sent his materials quote from his own app the evening before. The app compares quantities with her design and prices with the local range, line by line. Ramesh saw the same range when he entered it.",
   y:"The grant is fixed, so every rupee overcharged is a rupee of the household's own debt. Households rarely know how many bags a 25 sq m house needs. The app gives a range and calls it a guide, because prices vary and builders deserve fairness too.",
-  a:"No cost or price check is publicly described in the existing app. Where reference prices would come from — block rate lists, other households' entries — is an assumption to settle with the programme."},
+  a:"No cost or price check is publicly described in the existing app. In 2022 monitoring surveys of about 15,000 beneficiaries, over 80% are reported to have spent more than ₹1.5 lakh against a grant of ₹1.2 to 1.3 lakh (secondary source). We found no rule on mason prices and no systematic data on overcharging. Where reference prices would come from, such as block rate lists or other households' entries, is an assumption to settle with the programme."},
  help:{t:"Three ways forward, the household chooses",
   w:"The app offers options: photograph the receipt, show the builder a plain price page, or ask the block office for help. Sunita has asked for help; a visit is booked.",
   y:"The household lives beside their builder; confrontation has a cost. Options run from gentle to supported, and asking for help is private. The request reaches an inspector as support, not as a complaint against the household.",
-  a:"Existing grievance channels sit outside the app as publicly described. Routing a household's request to a block inspector's visit list is new."},
+  a:"We found no public description of a household asking for help with their builder from inside the app. Routing that request privately to a block inspector's visit list is new."},
  "cap-fixed":{t:"Check the fix with one photo",
   w:"Ramesh says the band is fixed. One photo of the same spot.",
   y:"A re-check must be quick, or it will not happen before the pour.",
@@ -628,15 +724,19 @@ const NOTES={
  submit:{t:"Unclear means a visit, not a rejection",
   w:"The lintel photo is sent for the instalment. Everything checks out except location: weak GPS placed the phone 140 m from the plot. The app tells Sunita an officer will visit and that nothing has been rejected.",
   y:"A poor household should not be turned down by an algorithm, and should not have to work out what went wrong. Anything unconfirmed goes to a person, with a date. The cost of a false alarm falls on the system, not the household.",
-  a:"Public audit reports describe houses geo-tagged far from their sites. Flagging that is in the spirit of the existing checks; what is added is how the household experiences it — plain words, a visit date, no penalty until verified."},
+  a:"The Bihar audit is reported (secondary source) to have found houses marked complete with photos of other houses, and some geo-tagged outside the state. Flagging location is in the spirit of the existing checks. What is added is how the household experiences it: plain words, a visit date, no penalty until verified."},
  ledger:{t:"Pay the builder by stage",
-  w:"The officer confirmed the plot and the instalment arrived. The ledger shows money in, money out and what is due. Ramesh has asked for an advance; the app reminds Sunita of the deal.",
-  y:"Advances are how households lose leverage and how houses stall half-built. The reminder quotes the deal she recorded; it does not accuse anyone.",
-  a:"The existing system tracks instalments to the household. Tracking what the household pays onward to a builder is new, and stays on the household's phone unless they ask for help."},
+  w:"The officer confirmed the plot and the instalment arrived. The ledger shows the grant alongside her wage days, savings and a loan from her brother; what she has paid; and what she still owes the shop and the builder. Ramesh has asked for an advance; the app reminds Sunita of the deal.",
+  y:"Advances are how households lose leverage and how houses stall half-built. The reminder quotes the deal she recorded; it does not accuse anyone. Showing the shop's credit beside the builder's due makes the household's real debt visible.",
+  a:"A 2018 study found 54% of households who added their own funds borrowed from building-material suppliers. The existing system tracks instalments to the household. Tracking what the household borrows and pays onward is new, and stays on the household's phone unless they ask for help."},
+ forecast:{t:"The gap beyond the grant",
+  w:"A forecast for the whole house: what a Type B house usually costs in this block, the gap beyond the grant, what wage days and the toilet grant cover, and what is left to find. Below, her other entitlements with their status.",
+  y:"A household that knows the house will cost more than the grant can plan for the gap instead of discovering it at the roof, when the only lender at hand may be the materials shop. Entitlements are listed with their status because unclaimed ones widen the gap.",
+  a:"In 2022 monitoring surveys of about 15,000 beneficiaries, over 80% are reported to have spent more than ₹1.5 lakh against a grant of ₹1.2 to 1.3 lakh (secondary source). A 2018 study found about 80% added their own funds, median ₹60,000. A parliamentary Standing Committee recommended raising the grant to at least ₹4 lakh (secondary source). A whole-house forecast is new. Wage-day and toilet-grant amounts here are illustrative."},
  end:{t:"The household loop, complete",
-  w:"Record the deal, check before each stage, fix while it is cheap, check the prices, send the stage photo, pay by stage.",
+  w:"Record the deal, check at every stage, fix while it is cheap, check the prices, send the stage photo, pay by stage, plan for the gap.",
   y:"The same evidence serves the household first and the programme second. A house that is checked as it is built needs less auditing afterwards.",
-  a:"Next: what the block inspector sees — visits raised by this app, and how records are verified before anyone is held to account."}
+  a:"Next: the mason's side of the same house, and what the block inspector sees: visits raised by this app, and how records are verified before anyone is held to account."}
 };
 
 const strip=document.querySelector('.holder');

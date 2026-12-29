@@ -108,6 +108,9 @@
 
   .notecard .fld.vs{border-left:3px solid var(--amber);background:#EFE9D6;padding:9px 11px;margin-left:-11px}
   .sm{font-size:11px;color:var(--d-soft)}
+  table.bt{font-size:11.5px}
+  table.bt th{white-space:normal;vertical-align:bottom;padding:6px 5px}
+  table.bt td{padding:7px 5px}
 </style>
 </head>
 <body>
@@ -117,7 +120,8 @@
   <span class="sub">Rural housing · block inspector · walkthrough mockup</span>
   <span class="spacer"></span>
   <a href="index.html">← Back to overview</a>
-  <a href="05-housing-household-walkthrough.html">Household walkthrough →</a>
+  <a href="05-housing-household-walkthrough.html">Household walkthrough</a>
+  <a href="07-housing-mason-walkthrough.html">Mason walkthrough →</a>
 </div>
 
 <div class="stage">
@@ -178,6 +182,7 @@
         <div class="kv"><span>Cement on site, counted</span><b>31 bags of 45 charged</b></div>
         <div class="kv"><span>Shop receipt</span><b>None shown</b></div>
         <div class="kv"><span>Quality at lintel</span><b>Band gap found and fixed before casting</b></div>
+        <div class="kv"><span>Corrected bill, agreed with both</span><b>₹38,200</b></div>
         <div class="actions">
           <button class="abtn primary">Agree corrected bill with both</button>
           <button class="abtn">Note for mason follow-up</button>
@@ -227,20 +232,20 @@
   <section class="scene" data-id="builders">
     <div class="dh"><h1>Builders in Devgarh block</h1><div class="sub">From deals, prices and quality checks that households logged · shown only where a builder works on 5 or more houses</div></div>
     <div class="panel adv pulse">
-      <table>
-        <tr><th>Builder</th><th class="num">Houses</th><th class="num">Material prices vs typical</th><th class="num">Advances beyond the deal</th><th>Recurring quality issue</th><th class="num">Fixed before casting</th></tr>
-        <tr class="hot"><td><b>Ramesh Kumar</b></td><td class="num">7</td><td class="num bad">+28% on 5 houses</td><td class="num">3</td><td>Lintel band broken at openings (4)</td><td class="num okc">4 of 4</td></tr>
-        <tr><td>Shyam Lal</td><td class="num">9</td><td class="num">within range</td><td class="num">0</td><td>—</td><td class="num">—</td></tr>
-        <tr><td>Imran Khan</td><td class="num">6</td><td class="num">within range</td><td class="num">1</td><td>Walls not watered (3)</td><td class="num">2 of 3</td></tr>
-        <tr class="hot"><td><b>Builder for Kamla Bai</b> · name not confirmed</td><td class="num">5</td><td class="num">not logged</td><td class="num bad">4</td><td>3 houses stalled at plinth</td><td class="num">—</td></tr>
+      <table class="bt">
+        <tr><th>Builder</th><th class="num">Houses</th><th>Plan app · trained</th><th class="num">Passed first time</th><th class="num">Prices vs typical</th><th class="num">Advances beyond deal</th><th>Recurring issue</th><th class="num">Fixed before casting</th></tr>
+        <tr class="hot"><td><b>Ramesh Kumar</b></td><td class="num">7</td><td>Yes · not certified</td><td class="num">12 of 16</td><td class="num bad">+28% on 5 houses</td><td class="num">3</td><td>Band broken at openings (4)</td><td class="num okc">4 of 4</td></tr>
+        <tr><td>Shyam Lal</td><td class="num">9</td><td>Yes · certified</td><td class="num">23 of 24</td><td class="num">within range</td><td class="num">0</td><td>—</td><td class="num">1 of 1</td></tr>
+        <tr><td>Imran Khan</td><td class="num">6</td><td>Yes · trained 2024</td><td class="num">11 of 15</td><td class="num">within range</td><td class="num">1</td><td>Walls not watered (3)</td><td class="num">2 of 3</td></tr>
+        <tr class="hot"><td><b>Builder for Kamla Bai</b> · name not confirmed</td><td class="num">5</td><td>No · unknown</td><td class="num">—</td><td class="num">not logged</td><td class="num bad">4</td><td>3 houses stalled at plinth</td><td class="num">—</td></tr>
       </table>
     </div>
     <div class="cols">
       <div class="panel" style="margin-bottom:0"><h2>What an inspector does with this</h2>
-        <div class="pn" style="margin-bottom:0">Ramesh fixes what he is shown but charges high: a conversation about receipts, and a refresher on bands at openings. The unnamed builder is the urgent one: three stalled households need help finishing, before the question of the advances.</div>
+        <div class="pn" style="margin-bottom:0">Ramesh fixes what he is shown but charges high: a conversation about receipts, and a refresher on bands at openings, which he has asked to join and which counts toward certification. The unnamed builder is the urgent one: three stalled households need help finishing, before the question of the advances.</div>
       </div>
       <div class="panel" style="margin-bottom:0"><h2>Limits of this table</h2>
-        <div class="pn" style="margin-bottom:0">Prices are what households reported, against an illustrative local range. A pattern is a reason to visit and talk, not a finding. Builders see their own row.</div>
+        <div class="pn" style="margin-bottom:0">Prices are what households reported, against an illustrative local range. "Passed first time" counts household checks and builders' own self-checks. A pattern is a reason to visit and talk, not a finding. Builders see their own row.</div>
       </div>
     </div>
     <button class="abtn adv pulse" data-adv style="margin-top:12px;align-self:flex-end">Stages and instalments →</button>
@@ -257,6 +262,7 @@
         <tr><td>Roof</td><td class="num">74</td><td class="num">58</td><td class="num">10</td><td class="num">4</td><td class="num bad">2</td></tr>
         <tr><td>Finished</td><td class="num">41</td><td class="num">29</td><td class="num">9</td><td class="num">2</td><td class="num bad">1</td></tr>
       </table>
+      <div class="pn" style="margin:9px 0 0;color:var(--d-ink)"><b>Of the 41 recorded as finished:</b> 17 without wall plaster · 12 without a cooking space · 14 without a bathing area, from the household's finished-stage checks and visits. These stay on the visit list as unfinished work, not as false records.</div>
     </div>
     <div class="cols">
       <div class="panel" style="margin-bottom:0">
@@ -285,7 +291,10 @@
       <h1>Visits go where they are needed.</h1>
       <p>Households check their own houses as they build and ask for help when they need it. What the photos cannot confirm becomes a visit, and nothing is held against a household until someone has been there. The inspector's time goes to stalled houses, overcharging builders and records that are wrong — not to a random tenth.</p>
       <p style="font-family:var(--mono);font-size:10.5px">Comparisons with the existing system rest on public information and may understate it · all names, places and figures fictional</p>
-      <a class="abtn primary" href="05-housing-household-walkthrough.html" style="text-decoration:none">Replay the household walkthrough</a>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
+        <a class="abtn primary" href="05-housing-household-walkthrough.html" style="text-decoration:none">Replay the household walkthrough</a>
+        <a class="abtn primary" href="07-housing-mason-walkthrough.html" style="text-decoration:none">See the mason walkthrough</a>
+      </div>
       <button class="abtn adv pulse" data-adv>Restart this one ↺</button>
     </div>
   </section>
@@ -307,7 +316,7 @@
     </div>
     <div class="dots" id="dots" role="tablist" aria-label="Scenes"></div>
   </div>
-  <p class="hint">Tap the glowing element — or use NEXT / arrow keys. Comparisons with the existing system (AwaasSoft, AwaasApp and block inspections) rest on public documents only and may understate what is already done. Who holds the inspector role in a given state is left open.</p>
+  <p class="hint">Tap the glowing element — or use NEXT / arrow keys. Comparisons with the existing system (AwaasSoft, AwaasApp and block inspections) rest on public documents only and may understate what is already done. Who holds the inspector role in a given state is left open. Sources: <a href="08-housing-evidence.html" style="color:inherit">evidence page</a>.</p>
 </aside>
 </div>
 
@@ -356,27 +365,27 @@ const NOTES={
  visits:{t:"Two lists, kept apart",
   w:"The block inspector's desk. On the left, households who asked for help. On the right, records the photos could not confirm, ranked by whether an instalment is waiting. Sunita Devi appears on both.",
   y:"A household that needs help and a record that looks wrong are different things, and mixing them teaches households not to ask. Both lists say what they are. Wait time is a headline number because a held instalment costs a poor household dearly.",
-  a:"Publicly, block officers are to inspect about 10% of houses at each stage and district officers 2%. This replaces a share of random visits with visits raised by households and by gaps in the evidence. Risk-based selection may already exist in ways not publicly described."},
+  a:"This would replace a share of routine inspection visits with visits raised by households and by gaps in the evidence. Risk-based selection may already exist in ways not publicly described. The Uttar Pradesh audit found 79% of first instalments were late, so the wait for a visit has to be counted, not assumed small."},
  cleared:{t:"Most flags clear",
   w:"The inspector stands at Sunita's house. A good GPS fix shows it is on the sanctioned plot; the flag was weak signal under trees. The instalment is released. On the same visit, the inspector counts cement bags and helps settle the builder's bill.",
   y:"The flag was honest and the household was honest. Because nothing acted on the flag until the visit, the false alarm cost two days and no distress. The outcome is fed back so the rule that raised it gets better.",
-  a:"Geo-tag checks are part of the existing system, and public audits have found geo-tags far from real sites. Added here: the flag stays 'unverified' until a visit, false alarms are counted, and the visit doubles as support on the builder's prices."},
+  a:"Geo-tagged photos are part of the existing system, and the Bihar audit is reported (secondary source) to have found some houses geo-tagged outside the state. Added here: the flag stays 'unverified' until a visit, false alarms are counted, and the visit doubles as support on the builder's prices."},
  confirmed:{t:"When the record is wrong, ask who made it",
   w:"Two beneficiaries' roof photos show one house. On site, House A has its roof. House B is at plinth, with weeds. Both roof photos came from one field login, minutes apart; Kamla Bai's own phone sent nothing. Her builder left with her advance.",
-  y:"A false record is not the same as a dishonest household. The upload trail points away from her, and she is the one left without a house. The record is corrected, the uploads go to the district, and she gets a support case.",
-  a:"Public audit reports describe completion photos uploaded a day after plinth photos and houses shown complete that were not. Matching photos across beneficiaries, and separating who uploaded from who benefits, is what this adds — as far as public descriptions show."},
+  y:"A false record is not the same as a dishonest household. The upload trail points away from her, and she is the one left without a house. The record is corrected, the uploads go to the district, and she gets a support case. 'The visit is the finding' cuts both ways: a photo match cannot convict a household, and a clean photo record cannot clear one. In a reported Madurai case, officials, beneficiaries and neighbours colluded using photos of nearby houses, which only someone at the site would catch.",
+  a:"The Bihar audit is reported (secondary source) to have found, of 1,324 houses marked complete, 306 with no roof cast, 155 with photos of other houses, and completion photos a day after plinth photos. A reported Kokrajhar, Assam case describes a 'construction party' withdrawing funds and leaving houses half-built, like Kamla Bai's. The published AI tools check completion photos; separating who uploaded from who benefits is what this adds, as far as public descriptions show."},
  builders:{t:"The builders behind the houses",
-  w:"What households logged, grouped by builder: prices against the local range, advances taken beyond the deal, recurring defects and whether they were fixed. Ramesh charges high but fixes what he is shown. Another builder has three houses stalled at plinth.",
-  y:"One household cannot see that their builder overcharges everyone. The block can. Patterns turn into a conversation, a refresher for a mason, or urgent help for stalled households — with the limits of self-reported prices stated on the screen.",
-  a:"The framework calls for trained masons mapped to beneficiaries on AwaasSoft. We found no public description of tracking builders' prices, advances or defect patterns across households."},
+  w:"What households logged, grouped by builder: whether they use the mason app or are trained, checks passed first time, prices against the local range, advances taken beyond the deal, recurring defects and whether they were fixed. Ramesh charges high but fixes what he is shown. Another builder, with no app and unknown training, has three houses stalled at plinth.",
+  y:"One household cannot see that their builder overcharges everyone. The block can. Patterns turn into a conversation, a refresher for a mason, or urgent help for stalled households, with the limits of self-reported prices stated on the screen. Each builder sees their own row in the mason app.",
+  a:"The framework calls for a trained mason for each beneficiary; the Uttar Pradesh audit is reported (secondary source) to have found masons were not mapped to individual houses. About 3.02 lakh rural masons had been certified by Nov 2025, against about 2.99 crore houses completed by Mar 2026, and the Tamil Nadu audit found mason training was not run in 2016–21. We found no public description of tracking builders' prices, advances or defect patterns across households."},
  stages:{t:"Recorded versus confirmed",
-  w:"For each stage: how many were recorded, how many the household's photos confirm, how many a visit confirmed, how many wait, and how many records were corrected. Below, why visits were raised and how they turned out.",
-  y:"This is the programme's view of its own evidence. It shows the correction rate and the false-alarm rate side by side, so the checks can be judged as well as the households.",
-  a:"AwaasSoft reports stage progress and instalments. A count of how each stage was confirmed, and of how often flags turn out wrong, is an addition — again, as far as public material shows."},
+  w:"For each stage: how many were recorded, how many the household's photos confirm, how many a visit confirmed, how many wait, and how many records were corrected. Under the table, how many 'finished' houses still lack plaster, a cooking space or a bathing area. Below, why visits were raised and how they turned out.",
+  y:"This is the programme's view of its own evidence. It shows the correction rate and the false-alarm rate side by side, so the checks can be judged as well as the households. A house can be recorded as finished honestly and still lack what makes it liveable; that is unfinished work, not a false record.",
+  a:"The Uttar Pradesh audit reported 98.47% of sanctioned houses completed by March 2024. In a physical check of 2,079 houses reported complete, 77 (3.7%) were incomplete, and 74% lacked wall plaster, 54% a hygienic cooking place and 58% a bathing area. A count of how each stage was confirmed, and of how often flags turn out wrong, is an addition, as far as public material shows."},
  end:{t:"The claim this mockup makes",
   w:"Households check as they build; unclear evidence becomes a visit; the inspector's time goes to where it helps most.",
   y:"The same record serves three purposes: a better house for the family, a fair deal with the builder, and a programme that can trust its own stage data.",
-  a:"Open questions for a real programme: who holds the inspector role, where reference prices come from, how long an instalment may wait on a visit, and how much of this the existing system already does."}
+  a:"Open questions for a real programme: who holds the inspector role; where reference prices come from; how long an instalment may wait on a visit; how masons are brought in to use the app; who validates the checklist of tests; and how much of this the existing system already does."}
 };
 
 const strip=document.querySelector('.winbody');
